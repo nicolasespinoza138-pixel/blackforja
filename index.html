@@ -14,7 +14,33 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <!-- Tone.js para sonido sutil al terminar descanso -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+<!-- Supabase SDK y configuración BLACKFORJA -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const BLACKFORJA_SUPABASE_URL = 'https://cjnzvhzbdrozsogwjcny.supabase.co';
+  const BLACKFORJA_SUPABASE_KEY = 'sb_publishable_gWG_inwQllDMCQCf9Y39Kg_Nmr6bZ6J';
+  const blackforjaSb = (window.supabase && BLACKFORJA_SUPABASE_URL.startsWith('https://'))
+    ? window.supabase.createClient(BLACKFORJA_SUPABASE_URL, BLACKFORJA_SUPABASE_KEY)
+    : null;
 
+  async function blackforjaSyncState(data) {
+    if (!blackforjaSb) return;
+    try {
+      const lastSession = Array.isArray(data.history) && data.history.length > 0
+        ? data.history[0]
+        : null;
+      const { error } = await blackforjaSb.from('workout_logs').insert([{
+        client_name: data.role === 'coach' ? 'Coach BLACKFORJA' : 'Alumno BLACKFORJA',
+        routine_title: (lastSession && lastSession.routineTitle) ? lastSession.routineTitle : 'Estado actualizado',
+        muscle_fatigue_json: data.selfFatigue || {},
+        session_json: data
+      }]);
+      if (error) console.error('Error guardando en Supabase:', error.message);
+    } catch (err) {
+      console.error('Error de red con Supabase:', err);
+    }
+  }
+</script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -1368,6 +1394,7 @@
           history: appState.history
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+        blackforjaSyncState(toSave);
       } catch (e) {
         console.error('Error guardando en LocalStorage:', e);
       }
