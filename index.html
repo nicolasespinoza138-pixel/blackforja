@@ -1,13 +1,12 @@
 <!DOCTYPE html>
 <html lang="es" class="dark">
- 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0B0F19" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <title>BLACKFORJA — Gestión de Entrenamiento & Rutinas</title>
-<link rel="manifest" href="manifest.json" />
-<meta name="theme-color" content="#0B0F19" />
-<link rel="apple-touch-icon" href="icon-192.png" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & JetBrains Mono -->
@@ -18,33 +17,33 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <!-- Tone.js para sonido sutil al terminar descanso -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-<!-- Supabase SDK y configuración BLACKFORJA -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-  const BLACKFORJA_SUPABASE_URL = 'https://cjnzvhzbdrozsogwjcny.supabase.co';
-  const BLACKFORJA_SUPABASE_KEY = 'sb_publishable_gWG_inwQllDMCQCf9Y39Kg_Nmr6bZ6J';
-  const blackforjaSb = (window.supabase && BLACKFORJA_SUPABASE_URL.startsWith('https://'))
-    ? window.supabase.createClient(BLACKFORJA_SUPABASE_URL, BLACKFORJA_SUPABASE_KEY)
-    : null;
+  <!-- Supabase SDK y configuración BLACKFORJA -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const BLACKFORJA_SUPABASE_URL = 'https://cjnzvhzbdrozsogwjcny.supabase.co';
+    const BLACKFORJA_SUPABASE_KEY = 'sb_publishable_gWG_inwQllDMCQCf9Y39Kg_Nmr6bZ6J';
+    const blackforjaSb = (window.supabase && BLACKFORJA_SUPABASE_URL.startsWith('https://'))
+      ? window.supabase.createClient(BLACKFORJA_SUPABASE_URL, BLACKFORJA_SUPABASE_KEY)
+      : null;
 
-  async function blackforjaSyncState(data) {
-    if (!blackforjaSb) return;
-    try {
-      const lastSession = Array.isArray(data.history) && data.history.length > 0
-        ? data.history[0]
-        : null;
-      const { error } = await blackforjaSb.from('workout_logs').insert([{
-        client_name: data.role === 'coach' ? 'Coach BLACKFORJA' : 'Alumno BLACKFORJA',
-        routine_title: (lastSession && lastSession.routineTitle) ? lastSession.routineTitle : 'Estado actualizado',
-        muscle_fatigue_json: data.selfFatigue || {},
-        session_json: data
-      }]);
-      if (error) console.error('Error guardando en Supabase:', error.message);
-    } catch (err) {
-      console.error('Error de red con Supabase:', err);
+    async function blackforjaSyncState(data) {
+      if (!blackforjaSb) return;
+      try {
+        const lastSession = Array.isArray(data.history) && data.history.length > 0
+          ? data.history[0]
+          : null;
+        const { error } = await blackforjaSb.from('workout_logs').insert([{
+          client_name: data.role === 'coach' ? 'Coach BLACKFORJA' : 'Alumno BLACKFORJA',
+          routine_title: (lastSession && lastSession.routineTitle) ? lastSession.routineTitle : 'Estado actualizado',
+          muscle_fatigue_json: data.selfFatigue || {},
+          session_json: data
+        }]);
+        if (error) console.error('Error guardando en Supabase:', error.message);
+      } catch (err) {
+        console.error('Error de red con Supabase:', err);
+      }
     }
-  }
-</script>
+  </script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -71,7 +70,6 @@
   </script>
 
   <style>
-    /* Estilos personalizados para scrollbars y animaciones sutiles */
     body {
       background-color: #0B0F19;
       color: #F8FAFC;
@@ -94,7 +92,6 @@
       background: #3B82F6;
     }
 
-    /* Transición suave en zonas musculares SVG */
     .muscle-zone {
       transition: fill 0.35s ease, stroke 0.25s ease, filter 0.25s ease, opacity 0.25s ease;
       cursor: pointer;
@@ -110,7 +107,6 @@
       filter: brightness(1.18) drop-shadow(0 0 10px rgba(59, 130, 246, 0.75));
     }
 
-    /* Ocultar flechas en inputs numéricos */
     input[type=number]::-webkit-inner-spin-button,
     input[type=number]::-webkit-outer-spin-button {
       -webkit-appearance: none;
@@ -119,17 +115,40 @@
     input[type=number] {
       -moz-appearance: textfield;
     }
-
-    @keyframes pulseSubtle {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.65; }
-    }
-    .animate-pulse-subtle {
-      animation: pulseSubtle 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col md:flex-row bg-bgMain text-slate-100 overflow-x-hidden">
+
+  <!-- ==================== PANTALLA DE BIENVENIDA Y PIN DE 4 DÍGITOS ==================== -->
+  <div id="pin-lock-screen" class="fixed inset-0 z-50 bg-[#0B0F19] flex flex-col items-center justify-center p-5">
+    <div class="w-full max-w-sm bg-bgCard border border-borderSubtle rounded-3xl p-6 sm:p-7 shadow-2xl text-center">
+      <div class="w-28 h-28 mx-auto mb-4 rounded-2xl overflow-hidden border border-borderSubtle bg-black flex items-center justify-center shadow-lg">
+        <img src="logo-blackforja.png" alt="Logo BLACKFORJA" class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+        <span class="hidden font-extrabold text-sm text-red-500">BLACKFORJA</span>
+      </div>
+
+      <p class="text-[11px] font-bold uppercase tracking-widest text-red-400 mb-1">Bienvenido</p>
+      <h2 class="text-xl font-extrabold text-white tracking-tight">BLACKFORJA</h2>
+      <p id="pin-welcome-hint" class="text-xs text-slate-400 mt-1 mb-5">Ingresá tu PIN de 4 dígitos para continuar</p>
+
+      <input
+        type="password"
+        id="pin-code-input"
+        maxlength="4"
+        inputmode="numeric"
+        pattern="[0-9]*"
+        placeholder="••••"
+        onkeydown="if(event.key==='Enter') verifyAccessPin()"
+        class="w-full bg-bgMain border border-borderSubtle rounded-2xl px-4 py-3 text-center font-mono text-2xl tracking-[0.6em] text-white placeholder-slate-600 focus:outline-none focus:border-red-500 mb-3"
+      />
+
+      <p id="pin-error-msg" class="text-xs text-red-400 font-semibold min-h-[18px] mb-3"></p>
+
+      <button onclick="verifyAccessPin()" class="w-full py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-sm transition shadow-lg shadow-red-600/20">
+        Ingresar
+      </button>
+    </div>
+  </div>
 
   <!-- ==================== NOTIFICACIÓN TOAST FLOTANTE ==================== -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 md:px-0"></div>
@@ -139,17 +158,17 @@
     <div>
       <!-- Logo -->
       <div class="flex items-center gap-3 mb-7">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/20">
-          <i data-lucide="dumbbell" class="w-5 h-5 text-white"></i>
+        <div class="w-11 h-11 rounded-xl bg-black border border-borderSubtle flex items-center justify-center overflow-hidden shrink-0">
+          <img src="logo-blackforja.png" alt="BLACKFORJA" class="w-full h-full object-contain" />
         </div>
         <div>
-          <h1 class="font-extrabold text-lg tracking-tight text-white leading-none">BLACKFORJA <span class="text-accentBlue">PRO</span></h1>
+          <h1 class="font-extrabold text-lg tracking-tight text-white leading-none">BLACKFORJA <span class="text-red-500">PRO</span></h1>
           <p class="text-xs text-slate-400 mt-1">Rendimiento & Coaching</p>
         </div>
       </div>
 
-      <!-- Selector de Rol (Entrenador / Alumno) -->
-      <div class="bg-bgMain p-1 rounded-xl border border-borderSubtle mb-6 grid grid-cols-2 gap-1">
+      <!-- Selector de Rol (solo visible para Coach) -->
+      <div id="desktop-role-switch" class="bg-bgMain p-1 rounded-xl border border-borderSubtle mb-6 grid grid-cols-2 gap-1">
         <button onclick="setRole('coach')" id="btn-role-coach-desktop" class="py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all bg-accentBlue text-white shadow">
           <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Modo Coach
         </button>
@@ -202,7 +221,10 @@
         <div class="w-full h-2 bg-bgCard rounded-full overflow-hidden">
           <div id="global-recovery-bar" class="h-full bg-gradient-to-r from-blue-500 to-emerald-400 transition-all duration-500" style="width: 84%"></div>
         </div>
-        <button onclick="resetDemoData()" class="mt-3 w-full text-[11px] text-slate-500 hover:text-slate-300 flex items-center justify-center gap-1 transition">
+        <button onclick="lockAppPin()" class="mt-3 w-full py-1.5 rounded-lg bg-bgCard hover:bg-bgHover border border-borderSubtle text-xs font-semibold text-slate-300 flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="lock" class="w-3.5 h-3.5 text-red-400"></i> Bloquear / Cambiar PIN
+        </button>
+        <button id="btn-reset-demo" onclick="resetDemoData()" class="mt-2 w-full text-[11px] text-slate-500 hover:text-slate-300 flex items-center justify-center gap-1 transition">
           <i data-lucide="rotate-ccw" class="w-3 h-3"></i> Restaurar datos de ejemplo
         </button>
       </div>
@@ -212,19 +234,23 @@
   <!-- ==================== HEADER MÓVIL ==================== -->
   <header class="md:hidden sticky top-0 z-30 bg-bgCard/95 backdrop-blur-md border-b border-borderSubtle px-4 py-3 flex items-center justify-between">
     <div class="flex items-center gap-2.5">
-      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
-        <i data-lucide="dumbbell" class="w-4 h-4 text-white"></i>
+      <div class="w-8 h-8 rounded-lg bg-black border border-borderSubtle flex items-center justify-center overflow-hidden shrink-0">
+        <img src="logo-blackforja.png" alt="BLACKFORJA" class="w-full h-full object-contain" />
       </div>
-      <span class="font-extrabold text-base tracking-tight">BLACKFORJA <span class="text-accentBlue">PRO</span></span>
+      <span class="font-extrabold text-base tracking-tight">BLACKFORJA <span class="text-red-500">PRO</span></span>
     </div>
 
-    <!-- Switch compacto Coach / Alumno en móvil -->
-    <div class="bg-bgMain p-0.5 rounded-lg border border-borderSubtle flex items-center">
-      <button onclick="setRole('coach')" id="btn-role-coach-mobile" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-accentBlue text-white transition">
-        Coach
-      </button>
-      <button onclick="setRole('student')" id="btn-role-student-mobile" class="px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-400 transition">
-        Alumno
+    <div class="flex items-center gap-1.5">
+      <div id="mobile-role-switch" class="bg-bgMain p-0.5 rounded-lg border border-borderSubtle flex items-center">
+        <button onclick="setRole('coach')" id="btn-role-coach-mobile" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-accentBlue text-white transition">
+          Coach
+        </button>
+        <button onclick="setRole('student')" id="btn-role-student-mobile" class="px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-400 transition">
+          Alumno
+        </button>
+      </div>
+      <button onclick="lockAppPin()" class="p-1.5 rounded-lg bg-bgMain border border-borderSubtle text-slate-300 hover:text-white" title="Bloquear PIN">
+        <i data-lucide="lock" class="w-3.5 h-3.5 text-red-400"></i>
       </button>
     </div>
   </header>
@@ -240,7 +266,7 @@
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h2 id="role-greeting" class="text-sm sm:text-base font-bold text-white">Panel de Entrenador — Coach Carlos</h2>
+            <h2 id="role-greeting" class="text-sm sm:text-base font-bold text-white">Panel de Entrenador — Coach Nico</h2>
             <span id="role-pill" class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30">PRO COACH</span>
           </div>
           <p id="role-subtitle" class="text-xs text-slate-400">Gestiona tus rutinas en venta, revisa la fatiga de tus alumnos y controla su progreso.</p>
@@ -262,8 +288,7 @@
           <p class="text-xs sm:text-sm text-slate-400">Toca cualquier grupo muscular para inspeccionar su recuperación, series semanales y carga reciente.</p>
         </div>
 
-        <!-- Selector de perfil visualizado (Propio o Alumno si está en Modo Coach) -->
-        <div class="flex items-center gap-2">
+        <div id="fatigue-profile-wrapper" class="flex items-center gap-2">
           <label for="fatigue-profile-select" class="text-xs text-slate-400 hidden sm:inline">Perfil:</label>
           <select id="fatigue-profile-select" onchange="changeFatigueProfile(this.value)" class="bg-bgCard border border-borderSubtle text-xs sm:text-sm text-white rounded-xl px-3 py-2 focus:outline-none focus:border-accentBlue">
             <option value="self">Mi Perfil Atlético (Coach)</option>
@@ -303,7 +328,6 @@
         <div class="lg:col-span-5 bg-bgCard border border-borderSubtle rounded-2xl p-5 flex flex-col items-center justify-between relative">
           <div class="w-full flex items-center justify-between mb-3">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Modelo Anatómico</span>
-            <!-- Toggle Vista Frontal / Trasera -->
             <div class="bg-bgMain p-1 rounded-xl border border-borderSubtle flex items-center gap-1">
               <button onclick="setBodyView('front')" id="btn-view-front" class="px-3 py-1 rounded-lg text-xs font-semibold bg-accentBlue text-white transition">
                 Frontal
@@ -314,51 +338,34 @@
             </div>
           </div>
 
-          <!-- Contenedor SVG Cuerpo Humano -->
           <div class="w-full max-w-[270px] my-2 flex items-center justify-center">
             <!-- VISTA FRONTAL -->
             <svg id="svg-body-front" viewBox="0 0 260 470" class="w-full h-auto drop-shadow-xl select-none">
-              <!-- Silueta Base / Cabeza / Cuello / Extremidades neutras -->
               <g fill="#1E293B" stroke="#334155" stroke-width="1.2">
-                <!-- Cabeza -->
                 <ellipse cx="130" cy="36" rx="20" ry="25" />
-                <!-- Cuello -->
                 <path d="M118 58 L142 58 L146 76 L114 76 Z" />
-                <!-- Torso estructural -->
                 <path d="M88 80 Q130 72 172 80 L164 225 L96 225 Z" fill="#131B2E" />
-                <!-- Antebrazos -->
                 <path d="M56 168 L72 172 L64 235 L48 232 Z" />
                 <path d="M204 168 L188 172 L196 235 L212 232 Z" />
-                <!-- Manos -->
                 <ellipse cx="54" cy="246" rx="7" ry="12" />
                 <ellipse cx="206" cy="246" rx="7" ry="12" />
-                <!-- Rodillas y tibias -->
                 <rect x="94" y="328" width="28" height="105" rx="10" fill="#131B2E" />
                 <rect x="138" y="328" width="28" height="105" rx="10" fill="#131B2E" />
-                <!-- Pies -->
                 <path d="M92 433 L122 433 L125 452 L86 452 Z" />
                 <path d="M138 433 L168 433 L174 452 L135 452 Z" />
               </g>
-
-              <!-- HOMBROS (Deltoides Frontal/Lateral) -->
               <g id="muscle-hombros-front" class="muscle-zone" onclick="selectMuscle('hombros')">
                 <path d="M86 78 C68 82 60 100 64 118 L84 114 L92 84 Z" />
                 <path d="M174 78 C192 82 200 100 196 118 L176 114 L168 84 Z" />
               </g>
-
-              <!-- PECHO (Pectorales) -->
               <g id="muscle-pecho-front" class="muscle-zone" onclick="selectMuscle('pecho')">
                 <path d="M93 84 L128 88 L128 128 C112 132 95 126 90 112 Z" />
                 <path d="M167 84 L132 88 L132 128 C148 132 165 126 170 112 Z" />
               </g>
-
-              <!-- BÍCEPS -->
               <g id="muscle-biceps-front" class="muscle-zone" onclick="selectMuscle('biceps')">
                 <path d="M64 120 L83 118 L78 166 L58 164 Z" />
                 <path d="M196 120 L177 118 L182 166 L202 164 Z" />
               </g>
-
-              <!-- ABDOMEN / CORE -->
               <g id="muscle-abdomen-front" class="muscle-zone" onclick="selectMuscle('abdomen')">
                 <rect x="106" y="133" width="22" height="20" rx="4" />
                 <rect x="132" y="133" width="22" height="20" rx="4" />
@@ -367,14 +374,10 @@
                 <path d="M109 179 L128 179 L128 214 L114 214 Z" />
                 <path d="M151 179 L132 179 L132 214 L146 214 Z" />
               </g>
-
-              <!-- CUÁDRICEPS -->
               <g id="muscle-cuadriceps-front" class="muscle-zone" onclick="selectMuscle('cuadriceps')">
                 <path d="M93 224 L126 228 L123 324 L94 324 C88 290 88 255 93 224 Z" />
                 <path d="M167 224 L134 228 L137 324 L166 324 C172 290 172 255 167 224 Z" />
               </g>
-
-              <!-- PANTORRILLAS (Vista frontal externa/interna) -->
               <g id="muscle-pantorrillas-front" class="muscle-zone" onclick="selectMuscle('pantorrillas')">
                 <path d="M93 345 C87 365 89 390 95 415 L103 415 L101 345 Z" />
                 <path d="M167 345 C173 365 171 390 165 415 L157 415 L159 345 Z" />
@@ -383,7 +386,6 @@
 
             <!-- VISTA TRASERA -->
             <svg id="svg-body-back" viewBox="0 0 260 470" class="w-full h-auto drop-shadow-xl select-none hidden">
-              <!-- Silueta Base Trasera -->
               <g fill="#1E293B" stroke="#334155" stroke-width="1.2">
                 <ellipse cx="130" cy="36" rx="20" ry="25" />
                 <path d="M118 58 L142 58 L146 76 L114 76 Z" />
@@ -397,37 +399,25 @@
                 <path d="M92 433 L122 433 L125 452 L86 452 Z" />
                 <path d="M138 433 L168 433 L174 452 L135 452 Z" />
               </g>
-
-              <!-- HOMBROS POSTERIORES -->
               <g id="muscle-hombros-back" class="muscle-zone" onclick="selectMuscle('hombros')">
                 <path d="M86 78 C68 82 60 100 64 118 L84 114 L92 84 Z" />
                 <path d="M174 78 C192 82 200 100 196 118 L176 114 L168 84 Z" />
               </g>
-
-              <!-- ESPALDA (Dorsales y Trapecio) -->
               <g id="muscle-espalda-back" class="muscle-zone" onclick="selectMuscle('espalda')">
                 <path d="M95 80 L130 75 L165 80 L160 148 L130 185 L100 148 Z" />
               </g>
-
-              <!-- TRÍCEPS -->
               <g id="muscle-triceps-back" class="muscle-zone" onclick="selectMuscle('triceps')">
                 <path d="M64 120 L83 118 L78 166 L58 164 Z" />
                 <path d="M196 120 L177 118 L182 166 L202 164 Z" />
               </g>
-
-              <!-- GLÚTEOS -->
               <g id="muscle-gluteos-back" class="muscle-zone" onclick="selectMuscle('gluteos')">
                 <path d="M95 186 L129 188 L128 234 C110 238 94 230 92 212 Z" />
                 <path d="M165 186 L131 188 L132 234 C150 238 166 230 168 212 Z" />
               </g>
-
-              <!-- ISQUIOTIBIALES -->
               <g id="muscle-isquiotibiales-back" class="muscle-zone" onclick="selectMuscle('isquiotibiales')">
                 <path d="M94 238 L126 238 L123 324 L95 324 Z" />
                 <path d="M166 238 L134 238 L137 324 L165 324 Z" />
               </g>
-
-              <!-- PANTORRILLAS (Gemelos) -->
               <g id="muscle-pantorrillas-back" class="muscle-zone" onclick="selectMuscle('pantorrillas')">
                 <path d="M94 340 C86 362 88 388 96 415 L120 415 C124 388 124 362 120 340 Z" />
                 <path d="M166 340 C174 362 172 388 164 415 L140 415 C136 388 136 362 140 340 Z" />
@@ -440,10 +430,8 @@
           </p>
         </div>
 
-        <!-- Columna Derecha: Detalle del Músculo Seleccionado + Lista de todos los grupos -->
+        <!-- Columna Derecha: Detalle del Músculo Seleccionado + Lista -->
         <div class="lg:col-span-7 flex flex-col gap-5">
-
-          <!-- Tarjeta Inspector del Músculo Activo -->
           <div id="muscle-inspector-card" class="bg-bgCard border border-borderSubtle rounded-2xl p-5 sm:p-6">
             <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
               <div>
@@ -456,12 +444,10 @@
               </div>
             </div>
 
-            <!-- Barra de progreso de recuperación -->
             <div class="w-full h-3 bg-bgMain rounded-full overflow-hidden mb-5 border border-borderSubtle">
               <div id="inspector-recovery-bar" class="h-full bg-fatigueRed transition-all duration-500" style="width: 38%"></div>
             </div>
 
-            <!-- Métricas clave -->
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-5">
               <div class="bg-bgMain rounded-xl p-3 border border-borderSubtle">
                 <p class="text-[11px] text-slate-400">Recuperación Total</p>
@@ -477,26 +463,19 @@
               </div>
             </div>
 
-            <!-- Últimos ejercicios que trabajaron este músculo -->
             <div>
               <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Últimos Ejercicios Registrados</h4>
-              <div id="inspector-recent-exercises" class="space-y-2">
-                <!-- Se llena por JS -->
-              </div>
+              <div id="inspector-recent-exercises" class="space-y-2"></div>
             </div>
           </div>
 
-          <!-- Lista Interactiva de Todos los Grupos Musculares & Volumen Semanal -->
           <div class="bg-bgCard border border-borderSubtle rounded-2xl p-5">
             <div class="flex items-center justify-between mb-4">
               <h3 class="text-sm font-bold text-white">Estado por Grupo Muscular & Volumen Semanal</h3>
               <span class="text-xs text-slate-400">Series semanales</span>
             </div>
-            <div id="muscle-list-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <!-- Se llena dinámicamente con JS -->
-            </div>
+            <div id="muscle-list-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
           </div>
-
         </div>
       </div>
     </section>
@@ -509,12 +488,11 @@
           <p class="text-xs sm:text-sm text-slate-400">Crea programas personalizados, publícalos para vender o asígnalos a tus alumnos.</p>
         </div>
 
-        <button onclick="openRoutineBuilderModal()" class="px-4 py-2.5 rounded-xl bg-accentBlue hover:bg-accentBlueHover text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-blue-500/20 transition">
+        <button id="btn-create-routine" onclick="openRoutineBuilderModal()" class="px-4 py-2.5 rounded-xl bg-accentBlue hover:bg-accentBlueHover text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-blue-500/20 transition">
           <i data-lucide="plus-circle" class="w-4 h-4"></i> Crear Nueva Rutina
         </button>
       </div>
 
-      <!-- Filtros de Rutinas -->
       <div class="flex flex-wrap items-center gap-2">
         <button onclick="filterRoutines('all')" data-rfilter="all" class="routine-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-accentBlue text-white transition">
           Todas
@@ -527,10 +505,7 @@
         </button>
       </div>
 
-      <!-- Grid de Rutinas -->
-      <div id="routines-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        <!-- Se renderiza con JS -->
-      </div>
+      <div id="routines-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
     </section>
 
     <!-- ==================== SECCIÓN 3: BIBLIOTECA VISUAL DE EJERCICIOS ==================== -->
@@ -541,12 +516,11 @@
           <p class="text-xs sm:text-sm text-slate-400">Guía técnica con diagramas anatómicos, músculos implicados y ejecución paso a paso.</p>
         </div>
 
-        <button onclick="openNewExerciseModal()" class="px-4 py-2.5 rounded-xl bg-bgCard hover:bg-bgHover border border-borderSubtle text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition">
+        <button id="btn-add-exercise" onclick="openNewExerciseModal()" class="px-4 py-2.5 rounded-xl bg-bgCard hover:bg-bgHover border border-borderSubtle text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition">
           <i data-lucide="plus" class="w-4 h-4 text-accentBlue"></i> Agregar Ejercicio
         </button>
       </div>
 
-      <!-- Buscador y Filtro por Músculo -->
       <div class="bg-bgCard border border-borderSubtle rounded-2xl p-4 flex flex-col sm:flex-row gap-3">
         <div class="relative flex-1">
           <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
@@ -567,10 +541,7 @@
         </select>
       </div>
 
-      <!-- Grid de Tarjetas de Ejercicios -->
-      <div id="exercises-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        <!-- Se renderiza con JS -->
-      </div>
+      <div id="exercises-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
     </section>
 
     <!-- ==================== SECCIÓN 4: SEGUIMIENTO DE ALUMNOS Y ENTRENAMIENTO EN VIVO ==================== -->
@@ -578,7 +549,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 id="clients-section-title" class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Seguimiento de Alumnos & Sesiones</h2>
-          <p id="clients-section-subtitle" class="text-xs sm:text-sm text-slate-400">Supervisa la adherencia, fatiga y asigna planes personalizados a tus asesorados.</p>
+          <p id="clients-section-subtitle" class="text-xs sm:text-sm text-slate-400">Supervisa la adherencia, fatiga, teléfono, PIN y asigna planes personalizados.</p>
         </div>
 
         <button id="btn-add-client" onclick="openAddClientModal()" class="px-4 py-2.5 rounded-xl bg-accentBlue hover:bg-accentBlueHover text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition">
@@ -586,12 +557,8 @@
         </button>
       </div>
 
-      <!-- Vista Coach: Lista de Alumnos -->
-      <div id="coach-clients-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <!-- Se renderiza con JS -->
-      </div>
+      <div id="coach-clients-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
 
-      <!-- Historial de Entrenamientos Completados -->
       <div class="bg-bgCard border border-borderSubtle rounded-2xl p-5">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-base font-bold text-white flex items-center gap-2">
@@ -599,9 +566,7 @@
           </h3>
           <span id="workout-history-count" class="text-xs text-slate-400">0 sesiones</span>
         </div>
-        <div id="workout-history-list" class="space-y-3">
-          <!-- Se renderiza con JS -->
-        </div>
+        <div id="workout-history-list" class="space-y-3"></div>
       </div>
     </section>
 
@@ -644,10 +609,7 @@
         </button>
       </div>
 
-      <!-- Ilustración Técnica SVG Grande -->
-      <div id="ex-modal-svg-container" class="w-full h-48 bg-bgMain border border-borderSubtle rounded-xl flex items-center justify-center mb-4 p-4">
-        <!-- SVG dinámico -->
-      </div>
+      <div id="ex-modal-svg-container" class="w-full h-48 bg-bgMain border border-borderSubtle rounded-xl flex items-center justify-center mb-4 p-4"></div>
 
       <div class="grid grid-cols-2 gap-3 mb-4">
         <div class="bg-bgMain p-3 rounded-xl border border-borderSubtle">
@@ -663,9 +625,7 @@
       <div class="space-y-3">
         <div>
           <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Ejecución Paso a Paso</h4>
-          <ol id="ex-modal-steps" class="list-decimal list-inside text-xs sm:text-sm text-slate-300 space-y-1.5 bg-bgMain p-3.5 rounded-xl border border-borderSubtle">
-            <!-- Pasos -->
-          </ol>
+          <ol id="ex-modal-steps" class="list-decimal list-inside text-xs sm:text-sm text-slate-300 space-y-1.5 bg-bgMain p-3.5 rounded-xl border border-borderSubtle"></ol>
         </div>
         <div class="p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/25">
           <p class="text-xs font-bold text-accentBlue flex items-center gap-1.5 mb-1">
@@ -735,7 +695,7 @@
     </div>
   </div>
 
-  <!-- 3. MODAL: ARMADOR DE RUTINAS (CREAR / EDITAR) -->
+  <!-- 3. MODAL: ARMADOR DE RUTINAS -->
   <div id="modal-routine-builder" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="bg-bgCard border border-borderSubtle rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
@@ -765,7 +725,7 @@
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-300 mb-1">Duración</label>
-              <input type="text" id="rb-duration" value="8 Semanas" class="w-full bg-bgMain border border-borderSubtle rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-accentBlue" />
+              <input type="text" id="rb-duration" value="8 Semanas" class="w-full bg-bgMain border border-borderSubtle rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-accentBlue" />
             </div>
           </div>
         </div>
@@ -775,7 +735,6 @@
           <input type="text" id="rb-desc" required placeholder="Enfocado en ganancia de masa muscular y progresión de cargas." class="w-full bg-bgMain border border-borderSubtle rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-accentBlue" />
         </div>
 
-        <!-- Configuración de Venta -->
         <div class="p-4 rounded-xl bg-bgMain border border-borderSubtle space-y-3">
           <div class="flex items-center justify-between">
             <div>
@@ -799,7 +758,6 @@
           </div>
         </div>
 
-        <!-- Selector de Ejercicios de la Rutina -->
         <div>
           <div class="flex items-center justify-between mb-2">
             <label class="text-xs font-bold uppercase tracking-wider text-slate-300">Ejercicios de la Rutina</label>
@@ -807,9 +765,7 @@
               <i data-lucide="plus" class="w-3.5 h-3.5"></i> Añadir Ejercicio
             </button>
           </div>
-          <div id="rb-exercises-list" class="space-y-2.5">
-            <!-- Filas dinámicas -->
-          </div>
+          <div id="rb-exercises-list" class="space-y-2.5"></div>
         </div>
 
         <div class="pt-2 flex justify-end gap-2">
@@ -853,9 +809,7 @@
 
       <div class="mb-4">
         <p class="text-xs font-bold text-slate-300 mb-2">Incluye acceso en app a:</p>
-        <ul id="sale-modal-includes" class="text-xs text-slate-400 space-y-1.5">
-          <!-- Lista de ejercicios -->
-        </ul>
+        <ul id="sale-modal-includes" class="text-xs text-slate-400 space-y-1.5"></ul>
       </div>
 
       <div class="space-y-2.5">
@@ -869,9 +823,8 @@
     </div>
   </div>
 
-  <!-- 5. MODAL: ENTRENAMIENTO EN VIVO (ESTILO LYFTA TRACKER) -->
+  <!-- 5. MODAL: ENTRENAMIENTO EN VIVO -->
   <div id="modal-live-workout" class="fixed inset-0 z-50 hidden bg-bgMain flex flex-col">
-    <!-- Barra Superior Entrenamiento -->
     <div class="bg-bgCard border-b border-borderSubtle px-4 py-3 sm:px-6 flex items-center justify-between">
       <div class="flex items-center gap-3">
         <button onclick="minimizeLiveWorkout()" class="p-2 rounded-xl bg-bgMain text-slate-400 hover:text-white" title="Minimizar">
@@ -894,7 +847,6 @@
       </div>
     </div>
 
-    <!-- Temporizador de Descanso Interactivo -->
     <div class="bg-bgCard/60 border-b border-borderSubtle px-4 py-2.5 sm:px-6 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <i data-lucide="timer" class="w-4 h-4 text-accentBlue"></i>
@@ -909,13 +861,10 @@
       </div>
     </div>
 
-    <!-- Lista de Ejercicios y Series Registrables -->
-    <div id="live-exercises-container" class="flex-1 overflow-y-auto p-4 sm:p-6 max-w-3xl mx-auto w-full space-y-5">
-      <!-- Se llena con JS -->
-    </div>
+    <div id="live-exercises-container" class="flex-1 overflow-y-auto p-4 sm:p-6 max-w-3xl mx-auto w-full space-y-5"></div>
   </div>
 
-  <!-- 6. MODAL: AGREGAR ALUMNO / ASIGNAR RUTINA -->
+  <!-- 6. MODAL: AGREGAR ALUMNO CON TELÉFONO Y PIN INDIVIDUAL -->
   <div id="modal-add-client" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-bgCard border border-borderSubtle rounded-2xl max-w-md w-full p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
@@ -926,25 +875,38 @@
       </div>
       <form onsubmit="saveNewClient(event)" class="space-y-3.5">
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Nombre Completo</label>
-          <input type="text" id="client-name" required placeholder="Ej. Sofía Martínez" class="w-full bg-bgMain border border-borderSubtle rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-accentBlue" />
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Nombre del Alumno</label>
+          <input type="text" id="client-name" required placeholder="Ej. Lucas" class="w-full bg-bgMain border border-borderSubtle rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-accentBlue" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Teléfono / WhatsApp (con código de país)</label>
+          <input type="tel" id="client-phone" required placeholder="Ej. 5493415551234" class="w-full bg-bgMain border border-borderSubtle rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-accentBlue" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">PIN de 4 Dígitos</label>
+            <div class="flex gap-1.5">
+              <input type="text" id="client-pin" required maxlength="4" pattern="[0-9]{4}" inputmode="numeric" placeholder="1234" class="w-full bg-bgMain border border-borderSubtle rounded-xl px-3 py-2.5 text-sm font-mono text-center tracking-widest text-white focus:outline-none focus:border-accentBlue" />
+              <button type="button" onclick="generateRandomClientPin()" class="px-2.5 rounded-xl bg-bgMain hover:bg-bgHover border border-borderSubtle text-xs font-bold text-accentBlue" title="Generar PIN aleatorio">
+                PIN
+              </button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Rutina Inicial</label>
+            <select id="client-routine-select" class="w-full bg-bgMain border border-borderSubtle rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-accentBlue"></select>
+          </div>
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1">Objetivo Principal</label>
-          <input type="text" id="client-goal" required placeholder="Ej. Recomposición corporal y glúteos" class="w-full bg-bgMain border border-borderSubtle rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-accentBlue" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Asignar Rutina Inicial</label>
-          <select id="client-routine-select" class="w-full bg-bgMain border border-borderSubtle rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-accentBlue">
-            <!-- Opciones cargadas dinámicamente -->
-          </select>
+          <input type="text" id="client-goal" required placeholder="Ej. Recomposición corporal y fuerza" class="w-full bg-bgMain border border-borderSubtle rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-accentBlue" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1">Notas de Seguimiento</label>
           <textarea id="client-notes" rows="2" placeholder="Lesiones previas, disponibilidad horaria..." class="w-full bg-bgMain border border-borderSubtle rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-accentBlue"></textarea>
         </div>
         <button type="submit" class="w-full py-3 rounded-xl bg-accentBlue hover:bg-accentBlueHover text-white font-bold text-sm transition">
-          Agregar Alumno
+          Guardar Alumno
         </button>
       </form>
     </div>
@@ -971,7 +933,11 @@
   <!-- ==================== LÓGICA JAVASCRIPT DE LA APLICACIÓN ================= -->
   <!-- ========================================================================= -->
   <script>
-    // ==================== DATOS INICIALES PRECARGADOS ====================
+    // ==================== CONFIGURACIÓN DE PINES Y ACCESO ====================
+    const COACH_PINS = ['2026', '7777']; // PINs de 4 dígitos para vos y tus compañeros de trabajo
+    const COACH_DISPLAY_NAME = 'Nico';
+    const APP_PUBLIC_URL = 'https://nicolasespinoza138-pixel.github.io/blackforja/';
+
     const MUSCLE_GROUPS = [
       { id: 'pecho', name: 'Pecho', weeklyTarget: 16 },
       { id: 'espalda', name: 'Espalda', weeklyTarget: 16 },
@@ -987,202 +953,90 @@
 
     const DEFAULT_EXERCISES = [
       {
-        id: 'ex-1',
-        name: 'Press de Banca Plano con Barra',
-        muscle: 'pecho',
-        secondary: 'Tríceps, Deltoides Anterior',
-        level: 'Intermedio',
-        svgType: 'bench',
-        steps: [
-          'Acuéstate en el banco con los ojos justo debajo de la barra.',
-          'Retrae las escápulas y apoya firmemente los pies en el suelo.',
-          'Desciende la barra de forma controlada hasta tocar el esternón medio.',
-          'Empuja explosivamente hacia arriba manteniendo los codos a 45°.'
-        ],
+        id: 'ex-1', name: 'Press de Banca Plano con Barra', muscle: 'pecho',
+        secondary: 'Tríceps, Deltoides Anterior', level: 'Intermedio', svgType: 'bench',
+        steps: ['Acuéstate en el banco con los ojos justo debajo de la barra.', 'Retrae las escápulas y apoya firmemente los pies en el suelo.', 'Desciende la barra de forma controlada hasta tocar el esternón medio.', 'Empuja explosivamente hacia arriba manteniendo los codos a 45°.'],
         tip: 'Evita abrir los codos a 90° para proteger el manguito rotador.'
       },
       {
-        id: 'ex-2',
-        name: 'Aperturas Inclinadas con Mancuernas',
-        muscle: 'pecho',
-        secondary: 'Deltoides Anterior',
-        level: 'Principiante',
-        svgType: 'bench',
-        steps: [
-          'Ajusta el banco a 30 grados de inclinación.',
-          'Con una ligera flexión de codos, abre los brazos en arco amplio.',
-          'Siente el estiramiento en el pectoral superior y cierra con control.'
-        ],
+        id: 'ex-2', name: 'Aperturas Inclinadas con Mancuernas', muscle: 'pecho',
+        secondary: 'Deltoides Anterior', level: 'Principiante', svgType: 'bench',
+        steps: ['Ajusta el banco a 30 grados de inclinación.', 'Con una ligera flexión de codos, abre los brazos en arco amplio.', 'Siente el estiramiento en el pectoral superior y cierra con control.'],
         tip: 'Imagina que abrazas un árbol grande; no conviertas el movimiento en un press.'
       },
       {
-        id: 'ex-3',
-        name: 'Dominadas Pronas',
-        muscle: 'espalda',
-        secondary: 'Bíceps, Core, Deltoides Posterior',
-        level: 'Intermedio',
-        svgType: 'pull',
-        steps: [
-          'Agarra la barra ligeramente más ancho que tus hombros.',
-          'Inicia el movimiento deprimiendo los hombros hacia abajo.',
-          'Tracciona llevando el pecho hacia la barra hasta pasar la barbilla.',
-          'Desciende completamente controlando la fase excéntrica.'
-        ],
+        id: 'ex-3', name: 'Dominadas Pronas', muscle: 'espalda',
+        secondary: 'Bíceps, Core, Deltoides Posterior', level: 'Intermedio', svgType: 'pull',
+        steps: ['Agarra la barra ligeramente más ancho que tus hombros.', 'Inicia el movimiento deprimiendo los hombros hacia abajo.', 'Tracciona llevando el pecho hacia la barra hasta pasar la barbilla.', 'Desciende completamente controlando la fase excéntrica.'],
         tip: 'Piensa en llevar los codos hacia tus bolsillos traseros, no en tirar con las manos.'
       },
       {
-        id: 'ex-4',
-        name: 'Remo con Barra Pendlay',
-        muscle: 'espalda',
-        secondary: 'Romboides, Trapecio, Isquiotibiales',
-        level: 'Avanzado',
-        svgType: 'row',
-        steps: [
-          'Coloca el torso casi paralelo al suelo con espalda neutra.',
-          'Tira de la barra explosivamente hacia la boca del estómago.',
-          'Apoya la barra brevemente en el suelo en cada repetición.'
-        ],
+        id: 'ex-4', name: 'Remo con Barra Pendlay', muscle: 'espalda',
+        secondary: 'Romboides, Trapecio, Isquiotibiales', level: 'Avanzado', svgType: 'row',
+        steps: ['Coloca el torso casi paralelo al suelo con espalda neutra.', 'Tira de la barra explosivamente hacia la boca del estómago.', 'Apoya la barra brevemente en el suelo en cada repetición.'],
         tip: 'Mantén el abdomen bloqueado para evitar redondear la zona lumbar.'
       },
       {
-        id: 'ex-5',
-        name: 'Press Militar con Barra de Pie',
-        muscle: 'hombros',
-        secondary: 'Tríceps, Core',
-        level: 'Intermedio',
-        svgType: 'press',
-        steps: [
-          'Sujeta la barra apoyada sobre tus clavículas con agarre cerrado.',
-          'Contrae glúteos y abdomen para evitar hiperextender la espalda.',
-          'Empuja la barra en línea vertical pasando cerca del rostro.'
-        ],
+        id: 'ex-5', name: 'Press Militar con Barra de Pie', muscle: 'hombros',
+        secondary: 'Tríceps, Core', level: 'Intermedio', svgType: 'press',
+        steps: ['Sujeta la barra apoyada sobre tus clavículas con agarre cerrado.', 'Contrae glúteos y abdomen para evitar hiperextender la espalda.', 'Empuja la barra en línea vertical pasando cerca del rostro.'],
         tip: 'Mete ligeramente la cabeza hacia adelante una vez la barra supere la frente.'
       },
       {
-        id: 'ex-6',
-        name: 'Elevaciones Laterales con Mancuernas',
-        muscle: 'hombros',
-        secondary: 'Trapecio Superior',
-        level: 'Principiante',
-        svgType: 'press',
-        steps: [
-          'De pie con leve inclinación frontal, mancuernas a los costados.',
-          'Eleva los brazos hacia los lados hasta la altura de los hombros.',
-          'Desciende lentamente en 2-3 segundos sin balancear el torso.'
-        ],
+        id: 'ex-6', name: 'Elevaciones Laterales con Mancuernas', muscle: 'hombros',
+        secondary: 'Trapecio Superior', level: 'Principiante', svgType: 'press',
+        steps: ['De pie con leve inclinación frontal, mancuernas a los costados.', 'Eleva los brazos hacia los lados hasta la altura de los hombros.', 'Desciende lentamente en 2-3 segundos sin balancear el torso.'],
         tip: 'Guía el movimiento con los codos y mantén el meñique ligeramente elevado.'
       },
       {
-        id: 'ex-7',
-        name: 'Curl de Bíceps con Barra Z',
-        muscle: 'biceps',
-        secondary: 'Braquial, Antebrazo',
-        level: 'Principiante',
-        svgType: 'curl',
-        steps: [
-          'Sujeta la barra Z en el agarre angulado cómodo para tus muñecas.',
-          'Pega los codos a los costados del torso sin moverlos hacia adelante.',
-          'Flexiona hasta contraer al máximo el bíceps y baja controlado.'
-        ],
+        id: 'ex-7', name: 'Curl de Bíceps con Barra Z', muscle: 'biceps',
+        secondary: 'Braquial, Antebrazo', level: 'Principiante', svgType: 'curl',
+        steps: ['Sujeta la barra Z en el agarre angulado cómodo para tus muñecas.', 'Pega los codos a los costados del torso sin moverlos hacia adelante.', 'Flexiona hasta contraer al máximo el bíceps y baja controlado.'],
         tip: 'Evita impulsarte con la cadera en las últimas repeticiones.'
       },
       {
-        id: 'ex-8',
-        name: 'Extensión de Tríceps en Polea con Cuerda',
-        muscle: 'triceps',
-        secondary: 'Ancóneo',
-        level: 'Principiante',
-        svgType: 'curl',
-        steps: [
-          'Fija los codos a los costados con el torso ligeramente inclinado.',
-          'Extiende los antebrazos hacia abajo separando la cuerda al final.',
-          'Regresa hasta un ángulo de 90° sin despegar los codos.'
-        ],
+        id: 'ex-8', name: 'Extensión de Tríceps en Polea con Cuerda', muscle: 'triceps',
+        secondary: 'Ancóneo', level: 'Principiante', svgType: 'curl',
+        steps: ['Fija los codos a los costados con el torso ligeramente inclinado.', 'Extiende los antebrazos hacia abajo separando la cuerda al final.', 'Regresa hasta un ángulo de 90° sin despegar los codos.'],
         tip: 'Haz una pausa de 1 segundo en la contracción máxima abajo.'
       },
       {
-        id: 'ex-9',
-        name: 'Sentadilla Trasera Barra Alta',
-        muscle: 'cuadriceps',
-        secondary: 'Glúteos, Core, Erectores',
-        level: 'Intermedio',
-        svgType: 'squat',
-        steps: [
-          'Apoya la barra sobre los trapecios y abre los pies al ancho de hombros.',
-          'Inhala profundo, activa el core y desciende flexionando cadera y rodillas.',
-          'Rompe el paralelo manteniendo las rodillas alineadas con la punta del pie.',
-          'Empuja el suelo con toda la planta para subir con potencia.'
-        ],
+        id: 'ex-9', name: 'Sentadilla Trasera Barra Alta', muscle: 'cuadriceps',
+        secondary: 'Glúteos, Core, Erectores', level: 'Intermedio', svgType: 'squat',
+        steps: ['Apoya la barra sobre los trapecios y abre los pies al ancho de hombros.', 'Inhala profundo, activa el core y desciende flexionando cadera y rodillas.', 'Rompe el paralelo manteniendo las rodillas alineadas con la punta del pie.', 'Empuja el suelo con toda la planta para subir con potencia.'],
         tip: 'Mantén el pecho orgulloso y la mirada fija en un punto neutro al frente.'
       },
       {
-        id: 'ex-10',
-        name: 'Peso Muerto Rumano con Barra',
-        muscle: 'isquiotibiales',
-        secondary: 'Glúteos, Espalda Baja',
-        level: 'Intermedio',
-        svgType: 'row',
-        steps: [
-          'Con rodillas semi-flexionadas y fijas, lleva la cadera hacia atrás.',
-          'Desliza la barra pegada a los muslos hasta sentir tensión máxima en isquios.',
-          'Extiende la cadera contrayendo glúteos para volver a la vertical.'
-        ],
+        id: 'ex-10', name: 'Peso Muerto Rumano con Barra', muscle: 'isquiotibiales',
+        secondary: 'Glúteos, Espalda Baja', level: 'Intermedio', svgType: 'row',
+        steps: ['Con rodillas semi-flexionadas y fijas, lleva la cadera hacia atrás.', 'Desliza la barra pegada a los muslos hasta sentir tensión máxima en isquios.', 'Extiende la cadera contrayendo glúteos para volver a la vertical.'],
         tip: 'El movimiento termina cuando tu cadera deja de ir hacia atrás, no al tocar el piso.'
       },
       {
-        id: 'ex-11',
-        name: 'Hip Thrust con Barra',
-        muscle: 'gluteos',
-        secondary: 'Isquiotibiales, Cuádriceps',
-        level: 'Principiante',
-        svgType: 'squat',
-        steps: [
-          'Apoya la parte inferior de las escápulas en un banco estable.',
-          'Coloca la barra acolchada sobre el pliegue de la cadera.',
-          'Eleva la pelvis hasta alinear hombros, cadera y rodillas a 90°.'
-        ],
+        id: 'ex-11', name: 'Hip Thrust con Barra', muscle: 'gluteos',
+        secondary: 'Isquiotibiales, Cuádriceps', level: 'Principiante', svgType: 'squat',
+        steps: ['Apoya la parte inferior de las escápulas en un banco estable.', 'Coloca la barra acolchada sobre el pliegue de la cadera.', 'Eleva la pelvis hasta alinear hombros, cadera y rodillas a 90°.'],
         tip: 'Mantén la barbilla pegada al pecho y realiza retroversión pélvica arriba.'
       },
       {
-        id: 'ex-12',
-        name: 'Elevación de Talones de Pie',
-        muscle: 'pantorrillas',
-        secondary: 'Sóleo',
-        level: 'Principiante',
-        svgType: 'squat',
-        steps: [
-          'Apoya el metatarso sobre un escalón dejando los talones libres.',
-          'Desciende los talones al máximo para estirar el gemelo.',
-          'Sube explosivamente hasta quedar en punta de pies y sostén 1 segundo.'
-        ],
+        id: 'ex-12', name: 'Elevación de Talones de Pie', muscle: 'pantorrillas',
+        secondary: 'Sóleo', level: 'Principiante', svgType: 'squat',
+        steps: ['Apoya el metatarso sobre un escalón dejando los talones libres.', 'Desciende los talones al máximo para estirar el gemelo.', 'Sube explosivamente hasta quedar en punta de pies y sostén 1 segundo.'],
         tip: 'No rebotes en el fondo; controla cada milímetro del recorrido.'
       },
       {
-        id: 'ex-13',
-        name: 'Crunch en Polea Alta (Cable Crunch)',
-        muscle: 'abdomen',
-        secondary: 'Oblicuos',
-        level: 'Intermedio',
-        svgType: 'pull',
-        steps: [
-          'Arrodíllate frente a la polea alta sujetando la cuerda junto a tus sienes.',
-          'Flexiona la columna enrollando el torso hacia tus muslos.',
-          'Exhala todo el aire al contraer el recto abdominal.'
-        ],
+        id: 'ex-13', name: 'Crunch en Polea Alta (Cable Crunch)', muscle: 'abdomen',
+        secondary: 'Oblicuos', level: 'Intermedio', svgType: 'pull',
+        steps: ['Arrodíllate frente a la polea alta sujetando la cuerda junto a tus sienes.', 'Flexiona la columna enrollando el torso hacia tus muslos.', 'Exhala todo el aire al contraer el recto abdominal.'],
         tip: 'No bajes sentado hacia los talones; mantén la cadera fija.'
       }
     ];
 
     const DEFAULT_ROUTINES = [
       {
-        id: 'rut-1',
-        name: 'Hipertrofia Push / Pull / Legs',
-        level: 'Intermedio',
-        duration: '8 Semanas',
-        daysPerWeek: '5 días / sem',
-        description: 'Sistema clásico de alta frecuencia para maximizar síntesis proteica y estética muscular.',
-        forSale: true,
-        price: 39,
+        id: 'rut-1', name: 'Hipertrofia Push / Pull / Legs', level: 'Intermedio', duration: '8 Semanas',
+        daysPerWeek: '5 días / sem', description: 'Sistema clásico de alta frecuencia para maximizar síntesis proteica y estética muscular.',
+        forSale: true, price: 39,
         exercises: [
           { exerciseId: 'ex-1', sets: 4, reps: '8-10', weight: 80, rest: 120 },
           { exerciseId: 'ex-5', sets: 3, reps: '10-12', weight: 45, rest: 90 },
@@ -1191,14 +1045,9 @@
         ]
       },
       {
-        id: 'rut-2',
-        name: 'Fuerza Full Body 3 Días',
-        level: 'Principiante',
-        duration: '6 Semanas',
-        daysPerWeek: '3 días / sem',
-        description: 'Ideal para ganar fuerza base en movimientos multiarticulares con alta recuperación.',
-        forSale: true,
-        price: 25,
+        id: 'rut-2', name: 'Fuerza Full Body 3 Días', level: 'Principiante', duration: '6 Semanas',
+        daysPerWeek: '3 días / sem', description: 'Ideal para ganar fuerza base en movimientos multiarticulares con alta recuperación.',
+        forSale: true, price: 25,
         exercises: [
           { exerciseId: 'ex-9', sets: 4, reps: '6-8', weight: 90, rest: 150 },
           { exerciseId: 'ex-1', sets: 4, reps: '6-8', weight: 75, rest: 120 },
@@ -1207,14 +1056,9 @@
         ]
       },
       {
-        id: 'rut-3',
-        name: 'Glúteos y Piernas Élite',
-        level: 'Avanzado',
-        duration: '10 Semanas',
-        daysPerWeek: '4 días / sem',
-        description: 'Especialización de tren inferior con énfasis en cadena posterior, glúteo medio y cuádriceps.',
-        forSale: true,
-        price: 45,
+        id: 'rut-3', name: 'Glúteos y Piernas Élite', level: 'Avanzado', duration: '10 Semanas',
+        daysPerWeek: '4 días / sem', description: 'Especialización de tren inferior con énfasis en cadena posterior, glúteo medio y cuádriceps.',
+        forSale: true, price: 45,
         exercises: [
           { exerciseId: 'ex-11', sets: 4, reps: '8-10', weight: 120, rest: 120 },
           { exerciseId: 'ex-9', sets: 4, reps: '8-10', weight: 85, rest: 120 },
@@ -1239,123 +1083,61 @@
 
     const DEFAULT_CLIENTS = [
       {
-        id: 'cli-1',
-        name: 'Valentina Gómez',
-        initials: 'VG',
-        goal: 'Hipertrofia Glúteos & Piernas',
-        routineId: 'rut-3',
-        adherence: 94,
-        lastSession: 'Hoy, 09:15',
-        fatigueScore: 62,
+        id: 'cli-1', name: 'Valentina Gómez', initials: 'VG', phone: '5493415550101', pin: '1234',
+        goal: 'Hipertrofia Glúteos & Piernas', routineId: 'rut-3', adherence: 94, lastSession: 'Hoy, 09:15', fatigueScore: 62,
         notes: 'Excelente progresión en Hip Thrust (+10kg este mes).',
-        fatigue: {
-          pecho: { recovery: 95, weeklySets: 6, lastTrained: 'Hace 4 días', recent: ['Aperturas Inclinadas (3x12)'] },
-          espalda: { recovery: 90, weeklySets: 8, lastTrained: 'Hace 3 días', recent: ['Dominadas Asistidas (3x10)'] },
-          hombros: { recovery: 88, weeklySets: 6, lastTrained: 'Hace 3 días', recent: ['Elevaciones Laterales (3x15)'] },
-          biceps: { recovery: 96, weeklySets: 4, lastTrained: 'Hace 4 días', recent: ['Curl Barra Z (2x12)'] },
-          triceps: { recovery: 94, weeklySets: 4, lastTrained: 'Hace 4 días', recent: ['Extensión Polea (2x12)'] },
-          abdomen: { recovery: 78, weeklySets: 8, lastTrained: 'Ayer', recent: ['Crunch en Polea (3x15)'] },
-          cuadriceps: { recovery: 41, weeklySets: 14, lastTrained: 'Hoy, 09:15', recent: ['Sentadilla Trasera (4x10 @ 65kg)'] },
-          isquiotibiales: { recovery: 36, weeklySets: 12, lastTrained: 'Hoy, 09:40', recent: ['Peso Muerto Rumano (4x10 @ 55kg)'] },
-          gluteos: { recovery: 32, weeklySets: 15, lastTrained: 'Hoy, 09:00', recent: ['Hip Thrust (4x10 @ 100kg)'] },
-          pantorrillas: { recovery: 70, weeklySets: 8, lastTrained: 'Hace 2 días', recent: ['Elevación Talones (4x15)'] },
-        }
+        fatigue: JSON.parse(JSON.stringify(DEFAULT_FATIGUE_SELF))
       },
       {
-        id: 'cli-2',
-        name: 'Martín Álvarez',
-        initials: 'MA',
-        goal: 'Fuerza & Masa Muscular',
-        routineId: 'rut-1',
-        adherence: 86,
-        lastSession: 'Ayer, 20:00',
-        fatigueScore: 78,
+        id: 'cli-2', name: 'Martín Álvarez', initials: 'MA', phone: '5493415550102', pin: '4321',
+        goal: 'Fuerza & Masa Muscular', routineId: 'rut-1', adherence: 86, lastSession: 'Ayer, 20:00', fatigueScore: 78,
         notes: 'Molestia leve en hombro derecho resuelta; subir carga en banca.',
-        fatigue: {
-          pecho: { recovery: 44, weeklySets: 15, lastTrained: 'Ayer, 20:00', recent: ['Press Banca (4x8 @ 95kg)'] },
-          espalda: { recovery: 82, weeklySets: 14, lastTrained: 'Hace 3 días', recent: ['Remo Pendlay (4x8 @ 80kg)'] },
-          hombros: { recovery: 52, weeklySets: 12, lastTrained: 'Ayer, 20:30', recent: ['Press Militar (3x10 @ 50kg)'] },
-          biceps: { recovery: 89, weeklySets: 10, lastTrained: 'Hace 3 días', recent: ['Curl Barra Z (3x10 @ 38kg)'] },
-          triceps: { recovery: 48, weeklySets: 11, lastTrained: 'Ayer, 20:50', recent: ['Extensión Cuerda (3x12 @ 32kg)'] },
-          abdomen: { recovery: 92, weeklySets: 6, lastTrained: 'Hace 3 días', recent: ['Crunch Polea (3x15)'] },
-          cuadriceps: { recovery: 91, weeklySets: 12, lastTrained: 'Hace 4 días', recent: ['Sentadilla (4x8 @ 115kg)'] },
-          isquiotibiales: { recovery: 87, weeklySets: 10, lastTrained: 'Hace 4 días', recent: ['Peso Muerto Rumano (3x10 @ 90kg)'] },
-          gluteos: { recovery: 90, weeklySets: 8, lastTrained: 'Hace 4 días', recent: ['Hip Thrust (3x10 @ 110kg)'] },
-          pantorrillas: { recovery: 95, weeklySets: 8, lastTrained: 'Hace 4 días', recent: ['Elevación Talones (4x15)'] },
-        }
+        fatigue: JSON.parse(JSON.stringify(DEFAULT_FATIGUE_SELF))
       },
       {
-        id: 'cli-3',
-        name: 'Lucas Fernández',
-        initials: 'LF',
-        goal: 'Acondicionamiento General',
-        routineId: 'rut-2',
-        adherence: 75,
-        lastSession: 'Hace 3 días',
-        fatigueScore: 93,
+        id: 'cli-3', name: 'Lucas Fernández', initials: 'LF', phone: '5493415550103', pin: '2468',
+        goal: 'Acondicionamiento General', routineId: 'rut-2', adherence: 75, lastSession: 'Hace 3 días', fatigueScore: 93,
         notes: 'Entrena lunes, miércoles y viernes por la mañana.',
-        fatigue: {
-          pecho: { recovery: 94, weeklySets: 8, lastTrained: 'Hace 3 días', recent: ['Press Banca (3x8 @ 60kg)'] },
-          espalda: { recovery: 92, weeklySets: 8, lastTrained: 'Hace 3 días', recent: ['Dominadas (3x6)'] },
-          hombros: { recovery: 96, weeklySets: 6, lastTrained: 'Hace 3 días', recent: ['Elevaciones Laterales (3x12)'] },
-          biceps: { recovery: 95, weeklySets: 6, lastTrained: 'Hace 3 días', recent: ['Curl Barra Z (3x10)'] },
-          triceps: { recovery: 94, weeklySets: 6, lastTrained: 'Hace 3 días', recent: ['Extensión Polea (3x12)'] },
-          abdomen: { recovery: 90, weeklySets: 6, lastTrained: 'Hace 3 días', recent: ['Crunch Polea (3x15)'] },
-          cuadriceps: { recovery: 91, weeklySets: 8, lastTrained: 'Hace 3 días', recent: ['Sentadilla (3x8 @ 70kg)'] },
-          isquiotibiales: { recovery: 93, weeklySets: 6, lastTrained: 'Hace 3 días', recent: ['Peso Muerto Rumano (3x10 @ 50kg)'] },
-          gluteos: { recovery: 95, weeklySets: 6, lastTrained: 'Hace 3 días', recent: ['Hip Thrust (3x10 @ 70kg)'] },
-          pantorrillas: { recovery: 98, weeklySets: 4, lastTrained: 'Hace 3 días', recent: ['Elevación Talones (3x15)'] },
-        }
+        fatigue: JSON.parse(JSON.stringify(DEFAULT_FATIGUE_SELF))
       }
     ];
 
     const DEFAULT_HISTORY = [
       {
-        id: 'hist-1',
-        date: 'Ayer, 18:30',
-        routineName: 'Hipertrofia Push / Pull / Legs',
-        duration: '54 min',
-        totalVolume: 6420,
-        completedSets: 13,
-        musclesWorked: ['Pecho', 'Hombros', 'Tríceps']
+        id: 'hist-1', date: 'Ayer, 18:30', routineName: 'Hipertrofia Push / Pull / Legs',
+        duration: '54 min', totalVolume: 6420, completedSets: 13, musclesWorked: ['Pecho', 'Hombros', 'Tríceps']
       },
       {
-        id: 'hist-2',
-        date: 'Hace 2 días',
-        routineName: 'Glúteos y Piernas Élite',
-        duration: '62 min',
-        totalVolume: 9850,
-        completedSets: 15,
-        musclesWorked: ['Cuádriceps', 'Glúteos', 'Isquiotibiales']
+        id: 'hist-2', date: 'Hace 2 días', routineName: 'Glúteos y Piernas Élite',
+        duration: '62 min', totalVolume: 9850, completedSets: 15, musclesWorked: ['Cuádriceps', 'Glúteos', 'Isquiotibiales']
       }
     ];
 
-    // ==================== ESTADO GLOBAL DE LA APLICACIÓN ====================
     let appState = {
-      role: 'coach', // 'coach' | 'student'
+      authenticated: false,
+      authType: null, // 'coach' | 'student'
+      loggedInStudentId: null,
+      role: 'coach',
       currentSection: 'fatigue',
-      bodyView: 'front', // 'front' | 'back'
+      bodyView: 'front',
       selectedMuscle: 'pecho',
-      selectedProfileId: 'self', // 'self' o ID de cliente
+      selectedProfileId: 'self',
       routineFilter: 'all',
       exercises: [],
       routines: [],
       clients: [],
       selfFatigue: {},
       history: [],
-      // Estado de entrenamiento en vivo
       activeWorkout: null,
       liveSeconds: 0,
       liveInterval: null,
       restSeconds: 90,
       restRunning: false,
       restInterval: null,
-      // Auxiliares modales
       previewSaleRoutineId: null,
       assignTargetClientId: null
     };
 
-    // ==================== PERSISTENCIA EN LOCALSTORAGE ====================
     const STORAGE_KEY = 'BLACKFORJA_pro_v1';
 
     function loadState() {
@@ -1365,7 +1147,11 @@
           const parsed = JSON.parse(saved);
           appState.exercises = parsed.exercises || DEFAULT_EXERCISES;
           appState.routines = parsed.routines || DEFAULT_ROUTINES;
-          appState.clients = parsed.clients || DEFAULT_CLIENTS;
+          appState.clients = (parsed.clients || DEFAULT_CLIENTS).map((c, idx) => ({
+            ...c,
+            phone: c.phone || '549341555010' + (idx + 1),
+            pin: c.pin || String(1000 + ((idx + 1) * 1111)).slice(0, 4)
+          }));
           appState.selfFatigue = parsed.selfFatigue || DEFAULT_FATIGUE_SELF;
           appState.history = parsed.history || DEFAULT_HISTORY;
           appState.role = parsed.role || 'coach';
@@ -1404,6 +1190,98 @@
       }
     }
 
+    // ==================== AUTENTICACIÓN POR PIN DE 4 DÍGITOS ====================
+    function showPinScreen(customHint = '') {
+      const screen = document.getElementById('pin-lock-screen');
+      const input = document.getElementById('pin-code-input');
+      const errEl = document.getElementById('pin-error-msg');
+      const hintEl = document.getElementById('pin-welcome-hint');
+
+      errEl.textContent = '';
+      input.value = '';
+
+      const hashId = (window.location.hash || '').replace('#c=', '').trim();
+      const matchedClient = hashId ? appState.clients.find(c => c.id === hashId) : null;
+
+      if (customHint) {
+        hintEl.textContent = customHint;
+      } else if (matchedClient) {
+        hintEl.textContent = `Hola ${matchedClient.name.split(' ')[0]} — Ingresá tu PIN de 4 dígitos`;
+      } else {
+        hintEl.textContent = 'Ingresá tu PIN de 4 dígitos para continuar';
+      }
+
+      screen.classList.remove('hidden');
+      setTimeout(() => input.focus(), 100);
+    }
+
+    function verifyAccessPin() {
+      const input = document.getElementById('pin-code-input');
+      const errEl = document.getElementById('pin-error-msg');
+      const pin = (input.value || '').trim();
+
+      if (!/^\d{4}$/.test(pin)) {
+        errEl.textContent = 'El PIN debe tener exactamente 4 números.';
+        return;
+      }
+
+      if (COACH_PINS.includes(pin)) {
+        appState.authenticated = true;
+        appState.authType = 'coach';
+        appState.loggedInStudentId = null;
+        document.getElementById('pin-lock-screen').classList.add('hidden');
+        setRole('coach');
+        showToast(`Bienvenido ${COACH_DISPLAY_NAME} (Modo Coach)`, 'success');
+        return;
+      }
+
+      const student = appState.clients.find(c => String(c.pin).trim() === pin);
+      if (student) {
+        appState.authenticated = true;
+        appState.authType = 'student';
+        appState.loggedInStudentId = student.id;
+        appState.selectedProfileId = student.id;
+        document.getElementById('pin-lock-screen').classList.add('hidden');
+        applyStudentOnlyView(student);
+        showToast(`¡Bienvenido ${student.name}!`, 'success');
+        return;
+      }
+
+      errEl.textContent = 'PIN incorrecto. Revisá tu código de 4 dígitos.';
+      input.value = '';
+      input.focus();
+    }
+
+    function lockAppPin() {
+      appState.authenticated = false;
+      appState.authType = null;
+      appState.loggedInStudentId = null;
+      showPinScreen('Sesión bloqueada — Ingresá tu PIN de 4 dígitos');
+    }
+
+    function applyStudentOnlyView(student) {
+      appState.role = 'student';
+
+      // Ocultar controles exclusivos de Coach
+      document.getElementById('desktop-role-switch').classList.add('hidden');
+      document.getElementById('mobile-role-switch').classList.add('hidden');
+      document.getElementById('btn-reset-demo').classList.add('hidden');
+      document.getElementById('fatigue-profile-wrapper').classList.add('hidden');
+      document.getElementById('btn-create-routine').classList.add('hidden');
+      document.getElementById('btn-add-exercise').classList.add('hidden');
+      document.getElementById('btn-add-client').classList.add('hidden');
+      document.getElementById('coach-clients-container').classList.add('hidden');
+
+      document.getElementById('role-avatar').textContent = student.initials || 'AL';
+      document.getElementById('role-greeting').textContent = `Bienvenido — ${student.name}`;
+      document.getElementById('role-pill').textContent = 'ALUMNO';
+      document.getElementById('role-subtitle').textContent = `Objetivo: ${student.goal} • Rutina asignada por ${COACH_DISPLAY_NAME}.`;
+      document.getElementById('nav-clients-label').textContent = 'Mi Progreso';
+      document.getElementById('clients-section-title').textContent = 'Mi Historial de Entrenamientos';
+
+      refreshAllUI();
+    }
+
     function resetDemoData() {
       localStorage.removeItem(STORAGE_KEY);
       seedDefaultState();
@@ -1411,34 +1289,16 @@
       showToast('Datos de ejemplo restaurados correctamente', 'info');
     }
 
-    // ==================== UTILIDADES DE COLORES Y NOTIFICACIONES ====================
+    // ==================== UTILIDADES ====================
     function getFatigueColorMeta(recoveryPct) {
       if (recoveryPct >= 80) {
-        return {
-          hex: '#10B981',
-          textClass: 'text-fatigueGreen',
-          bgClass: 'bg-fatigueGreen',
-          label: 'Recuperado',
-          hoursLeft: '0h (Listo para entrenar)'
-        };
+        return { hex: '#10B981', textClass: 'text-fatigueGreen', bgClass: 'bg-fatigueGreen', label: 'Recuperado', hoursLeft: '0h (Listo para entrenar)' };
       } else if (recoveryPct >= 45) {
         const hrs = Math.round(((100 - recoveryPct) / 100) * 48);
-        return {
-          hex: '#F59E0B',
-          textClass: 'text-fatigueAmber',
-          bgClass: 'bg-fatigueAmber',
-          label: 'Fatiga Media',
-          hoursLeft: `~${hrs} horas`
-        };
+        return { hex: '#F59E0B', textClass: 'text-fatigueAmber', bgClass: 'bg-fatigueAmber', label: 'Fatiga Media', hoursLeft: `~${hrs} horas` };
       } else {
         const hrs = Math.round(((100 - recoveryPct) / 100) * 60);
-        return {
-          hex: '#EF4444',
-          textClass: 'text-fatigueRed',
-          bgClass: 'bg-fatigueRed',
-          label: 'Alta Fatiga',
-          hoursLeft: `~${hrs} horas`
-        };
+        return { hex: '#EF4444', textClass: 'text-fatigueRed', bgClass: 'bg-fatigueRed', label: 'Alta Fatiga', hoursLeft: `~${hrs} horas` };
       }
     }
 
@@ -1465,16 +1325,13 @@
       }, 3200);
     }
 
-    // ==================== NAVEGACIÓN Y CAMBIO DE ROL ====================
+    // ==================== NAVEGACIÓN Y ROL COACH ====================
     function navigate(sectionId) {
       appState.currentSection = sectionId;
-
-      // Ocultar todas las secciones y mostrar la elegida
       document.querySelectorAll('.app-section').forEach(sec => sec.classList.add('hidden'));
       const target = document.getElementById(`section-${sectionId}`);
       if (target) target.classList.remove('hidden');
 
-      // Actualizar estado activo en navegación escritorio
       document.querySelectorAll('.nav-item').forEach(btn => {
         const isActive = btn.dataset.nav === sectionId;
         btn.className = isActive
@@ -1482,7 +1339,6 @@
           : 'nav-item w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all text-slate-400 hover:bg-bgHover hover:text-white';
       });
 
-      // Actualizar estado activo en navegación móvil
       document.querySelectorAll('.nav-item-mobile').forEach(btn => {
         const isActive = btn.dataset.nav === sectionId;
         btn.className = isActive
@@ -1494,12 +1350,25 @@
     }
 
     function setRole(role) {
+      if (appState.authType === 'student') {
+        const st = appState.clients.find(c => c.id === appState.loggedInStudentId) || appState.clients[0];
+        if (st) applyStudentOnlyView(st);
+        return;
+      }
+
       appState.role = role;
       saveState();
 
       const isCoach = role === 'coach';
+      document.getElementById('desktop-role-switch').classList.remove('hidden');
+      document.getElementById('mobile-role-switch').classList.remove('hidden');
+      document.getElementById('btn-reset-demo').classList.remove('hidden');
+      document.getElementById('fatigue-profile-wrapper').classList.remove('hidden');
+      document.getElementById('btn-create-routine').classList.toggle('hidden', !isCoach);
+      document.getElementById('btn-add-exercise').classList.toggle('hidden', !isCoach);
+      document.getElementById('btn-add-client').classList.toggle('hidden', !isCoach);
+      document.getElementById('coach-clients-container').classList.toggle('hidden', !isCoach);
 
-      // Botones Desktop
       document.getElementById('btn-role-coach-desktop').className = isCoach
         ? 'py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all bg-accentBlue text-white shadow'
         : 'py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all text-slate-400 hover:text-white';
@@ -1508,7 +1377,6 @@
         ? 'py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all bg-accentBlue text-white shadow'
         : 'py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all text-slate-400 hover:text-white';
 
-      // Botones Móvil
       document.getElementById('btn-role-coach-mobile').className = isCoach
         ? 'px-2.5 py-1 rounded-md text-[11px] font-semibold bg-accentBlue text-white transition'
         : 'px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-400 transition';
@@ -1517,38 +1385,30 @@
         ? 'px-2.5 py-1 rounded-md text-[11px] font-semibold bg-accentBlue text-white transition'
         : 'px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-400 transition';
 
-      // Actualizar textos contextuales del banner superior
-      document.getElementById('role-avatar').textContent = isCoach ? 'CR' : 'VG';
+      document.getElementById('role-avatar').textContent = isCoach ? 'NC' : 'VG';
       document.getElementById('role-greeting').textContent = isCoach
-        ? 'Panel de Entrenador — Coach Carlos'
+        ? `Panel de Entrenador — Coach ${COACH_DISPLAY_NAME}`
         : 'Vista de Alumno — Valentina Gómez';
       document.getElementById('role-pill').textContent = isCoach ? 'PRO COACH' : 'ALUMNO ACTIVO';
       document.getElementById('role-subtitle').textContent = isCoach
-        ? 'Gestiona tus rutinas en venta, revisa la fatiga de tus alumnos y controla su progreso.'
+        ? 'Gestiona tus rutinas en venta, revisa la fatiga de tus alumnos y envía sus accesos por WhatsApp.'
         : 'Explora los planes de tu entrenador, registra tus series y vigila tu recuperación muscular.';
 
-      // Ajustar visibilidad en sección Alumnos
       document.getElementById('nav-clients-label').textContent = isCoach ? 'Alumnos & En Vivo' : 'Mi Progreso & Logs';
-      document.getElementById('btn-add-client').classList.toggle('hidden', !isCoach);
-      document.getElementById('coach-clients-container').classList.toggle('hidden', !isCoach);
       document.getElementById('clients-section-title').textContent = isCoach
         ? 'Seguimiento de Alumnos & Sesiones'
         : 'Mi Historial de Entrenamientos';
 
-      // Si cambia a alumno, mostrar su perfil en el mapa de fatiga
       if (!isCoach && appState.clients.length > 0) {
         appState.selectedProfileId = appState.clients[0].id;
       } else {
         appState.selectedProfileId = 'self';
       }
 
-      renderProfileSelector();
-      renderFatigueMap();
-      renderRoutines();
-      renderClientsAndHistory();
+      refreshAllUI();
     }
 
-    // ==================== SECCIÓN 1: MAPA DE FATIGA MUSCULAR ====================
+    // ==================== SECCIÓN 1: MAPA DE FATIGA ====================
     function renderProfileSelector() {
       const select = document.getElementById('fatigue-profile-select');
       let options = `<option value="self">Mi Perfil Atlético (Coach)</option>`;
@@ -1565,9 +1425,7 @@
     }
 
     function getActiveFatigueData() {
-      if (appState.selectedProfileId === 'self') {
-        return appState.selfFatigue;
-      }
+      if (appState.selectedProfileId === 'self') return appState.selfFatigue;
       const client = appState.clients.find(c => c.id === appState.selectedProfileId);
       return client ? client.fatigue : appState.selfFatigue;
     }
@@ -1594,16 +1452,10 @@
 
     function selectMuscle(muscleId) {
       appState.selectedMuscle = muscleId;
-
-      // Cambiar automáticamente vista frontal/trasera si el músculo es exclusivo de una cara
       const backOnly = ['espalda', 'triceps', 'gluteos', 'isquiotibiales'];
       const frontOnly = ['pecho', 'biceps', 'abdomen', 'cuadriceps'];
-      if (backOnly.includes(muscleId) && appState.bodyView !== 'back') {
-        setBodyView('back');
-      } else if (frontOnly.includes(muscleId) && appState.bodyView !== 'front') {
-        setBodyView('front');
-      }
-
+      if (backOnly.includes(muscleId) && appState.bodyView !== 'back') setBodyView('back');
+      else if (frontOnly.includes(muscleId) && appState.bodyView !== 'front') setBodyView('front');
       renderFatigueMap();
     }
 
@@ -1611,7 +1463,6 @@
       const fatigueData = getActiveFatigueData();
       let sumRecovery = 0;
 
-      // 1. Pintar zonas en el SVG frontal y trasero
       MUSCLE_GROUPS.forEach(m => {
         const data = fatigueData[m.id] || { recovery: 90, weeklySets: 0, lastTrained: 'Sin registro', recent: [] };
         sumRecovery += data.recovery;
@@ -1622,21 +1473,15 @@
           if (el) {
             el.style.fill = meta.hex;
             el.style.fillOpacity = '0.85';
-            if (appState.selectedMuscle === m.id) {
-              el.classList.add('selected');
-            } else {
-              el.classList.remove('selected');
-            }
+            el.classList.toggle('selected', appState.selectedMuscle === m.id);
           }
         });
       });
 
-      // Actualizar porcentaje global en sidebar
       const globalAvg = Math.round(sumRecovery / MUSCLE_GROUPS.length);
       document.getElementById('global-recovery-badge').textContent = `${globalAvg}%`;
       document.getElementById('global-recovery-bar').style.width = `${globalAvg}%`;
 
-      // 2. Actualizar tarjeta inspector del músculo seleccionado
       const activeGroup = MUSCLE_GROUPS.find(m => m.id === appState.selectedMuscle) || MUSCLE_GROUPS[0];
       const activeData = fatigueData[activeGroup.id] || { recovery: 85, weeklySets: 0, lastTrained: 'Sin datos', recent: [] };
       const activeMeta = getFatigueColorMeta(activeData.recovery);
@@ -1670,7 +1515,6 @@
         recentContainer.innerHTML = `<p class="text-xs text-slate-500 italic">No hay estímulos recientes registrados para este grupo.</p>`;
       }
 
-      // 3. Renderizar cuadrícula de todos los grupos musculares
       const listGrid = document.getElementById('muscle-list-grid');
       listGrid.innerHTML = MUSCLE_GROUPS.map(m => {
         const d = fatigueData[m.id] || { recovery: 90, weeklySets: 0 };
@@ -1691,7 +1535,7 @@
       }).join('');
     }
 
-    // ==================== SECCIÓN 2: ARMADOR DE RUTINAS Y TIENDA ====================
+    // ==================== SECCIÓN 2: RUTINAS ====================
     function filterRoutines(filterType) {
       appState.routineFilter = filterType;
       document.querySelectorAll('.routine-filter-btn').forEach(btn => {
@@ -1706,19 +1550,11 @@
     function renderRoutines() {
       const grid = document.getElementById('routines-grid');
       let filtered = appState.routines;
-
-      if (appState.routineFilter === 'sale') {
-        filtered = filtered.filter(r => r.forSale);
-      } else if (appState.routineFilter === 'private') {
-        filtered = filtered.filter(r => !r.forSale);
-      }
+      if (appState.routineFilter === 'sale') filtered = filtered.filter(r => r.forSale);
+      else if (appState.routineFilter === 'private') filtered = filtered.filter(r => !r.forSale);
 
       if (filtered.length === 0) {
-        grid.innerHTML = `
-          <div class="col-span-full bg-bgCard border border-borderSubtle rounded-2xl p-8 text-center">
-            <p class="text-sm text-slate-400">No hay rutinas en esta categoría todavía.</p>
-          </div>
-        `;
+        grid.innerHTML = `<div class="col-span-full bg-bgCard border border-borderSubtle rounded-2xl p-8 text-center"><p class="text-sm text-slate-400">No hay rutinas en esta categoría todavía.</p></div>`;
         return;
       }
 
@@ -1734,12 +1570,8 @@
             <div>
               <div class="flex items-start justify-between gap-2 mb-3">
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-blue-500/15 text-accentBlue border border-blue-500/30">
-                    ${routine.level}
-                  </span>
-                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-bgMain text-slate-300 border border-borderSubtle">
-                    ${routine.duration}
-                  </span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-blue-500/15 text-accentBlue border border-blue-500/30">${routine.level}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-bgMain text-slate-300 border border-borderSubtle">${routine.duration}</span>
                 </div>
                 ${routine.forSale
                   ? `<span class="font-mono text-sm font-extrabold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5 rounded-lg">$${routine.price} USD</span>`
@@ -1750,13 +1582,11 @@
               <h3 class="text-base sm:text-lg font-extrabold text-white mb-1">${routine.name}</h3>
               <p class="text-xs text-slate-400 line-clamp-2 mb-4">${routine.description}</p>
 
-              <!-- Resumen rápido -->
               <div class="flex items-center gap-4 text-[11px] text-slate-300 bg-bgMain px-3 py-2 rounded-xl border border-borderSubtle mb-4">
                 <span class="flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5 text-accentBlue"></i> ${routine.daysPerWeek || '4 días/sem'}</span>
                 <span class="flex items-center gap-1"><i data-lucide="layers" class="w-3.5 h-3.5 text-accentBlue"></i> ${totalSets} series</span>
               </div>
 
-              <!-- Lista compacta de ejercicios -->
               <ul class="space-y-1.5 mb-5">
                 ${exNames.slice(0, 4).map(name => `
                   <li class="text-xs text-slate-300 flex items-center gap-2 truncate">
@@ -1768,17 +1598,16 @@
               </ul>
             </div>
 
-            <!-- Acciones de la tarjeta -->
             <div class="pt-3 border-t border-borderSubtle flex flex-wrap items-center gap-2">
               <button onclick="startLiveWorkout('${routine.id}')" class="flex-1 py-2.5 px-3 rounded-xl bg-accentBlue hover:bg-accentBlueHover text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
                 <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i> Entrenar
               </button>
               ${routine.forSale ? `
-                <button onclick="openSalePreview('${routine.id}')" class="py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 text-xs font-bold flex items-center justify-center gap-1 transition" title="Vista previa de venta">
+                <button onclick="openSalePreview('${routine.id}')" class="py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 text-xs font-bold flex items-center justify-center gap-1 transition">
                   <i data-lucide="tag" class="w-3.5 h-3.5"></i> Vender
                 </button>
               ` : ''}
-              ${appState.role === 'coach' ? `
+              ${appState.role === 'coach' && appState.authType === 'coach' ? `
                 <button onclick="deleteRoutine('${routine.id}')" class="p-2.5 rounded-xl bg-bgMain hover:bg-red-500/20 text-slate-400 hover:text-red-400 border border-borderSubtle transition" title="Eliminar rutina">
                   <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                 </button>
@@ -1797,12 +1626,10 @@
       document.getElementById('rb-price').value = '29';
       document.getElementById('rb-for-sale').checked = true;
       toggleSalePriceField();
-
       const container = document.getElementById('rb-exercises-list');
       container.innerHTML = '';
       addBuilderExerciseRow('ex-1', 4, '8-10', 60, 90);
       addBuilderExerciseRow('ex-9', 3, '10-12', 80, 120);
-
       openModal('modal-routine-builder');
     }
 
@@ -1815,25 +1642,19 @@
       const container = document.getElementById('rb-exercises-list');
       const row = document.createElement('div');
       row.className = 'rb-exercise-row bg-bgMain p-3 rounded-xl border border-borderSubtle grid grid-cols-12 gap-2 items-center';
-
-      const optionsHtml = appState.exercises.map(ex =>
-        `<option value="${ex.id}" ${ex.id === defaultExId ? 'selected' : ''}>${ex.name}</option>`
-      ).join('');
-
+      const optionsHtml = appState.exercises.map(ex => `<option value="${ex.id}" ${ex.id === defaultExId ? 'selected' : ''}>${ex.name}</option>`).join('');
       row.innerHTML = `
         <div class="col-span-12 sm:col-span-5">
-          <select class="rb-ex-id w-full bg-bgCard border border-borderSubtle rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none">
-            ${optionsHtml}
-          </select>
+          <select class="rb-ex-id w-full bg-bgCard border border-borderSubtle rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none">${optionsHtml}</select>
         </div>
         <div class="col-span-3 sm:col-span-2">
-          <input type="number" class="rb-ex-sets w-full bg-bgCard border border-borderSubtle rounded-lg px-2 py-2 text-xs font-mono text-center text-white" value="${sets}" min="1" max="10" title="Series" placeholder="Series" />
+          <input type="number" class="rb-ex-sets w-full bg-bgCard border border-borderSubtle rounded-lg px-2 py-2 text-xs font-mono text-center text-white" value="${sets}" min="1" max="10" />
         </div>
         <div class="col-span-3 sm:col-span-2">
-          <input type="text" class="rb-ex-reps w-full bg-bgCard border border-borderSubtle rounded-lg px-2 py-2 text-xs font-mono text-center text-white" value="${reps}" title="Reps" placeholder="Reps" />
+          <input type="text" class="rb-ex-reps w-full bg-bgCard border border-borderSubtle rounded-lg px-2 py-2 text-xs font-mono text-center text-white" value="${reps}" />
         </div>
         <div class="col-span-4 sm:col-span-2">
-          <input type="number" class="rb-ex-weight w-full bg-bgCard border border-borderSubtle rounded-lg px-2 py-2 text-xs font-mono text-center text-white" value="${weight}" min="0" title="Peso (kg)" placeholder="Kg" />
+          <input type="number" class="rb-ex-weight w-full bg-bgCard border border-borderSubtle rounded-lg px-2 py-2 text-xs font-mono text-center text-white" value="${weight}" min="0" />
         </div>
         <div class="col-span-2 sm:col-span-1 flex justify-end">
           <button type="button" onclick="this.closest('.rb-exercise-row').remove()" class="p-1.5 rounded-lg text-slate-400 hover:text-red-400">
@@ -1852,7 +1673,6 @@
         showToast('Agrega al menos un ejercicio a la rutina', 'warning');
         return;
       }
-
       const exercises = Array.from(rows).map(r => ({
         exerciseId: r.querySelector('.rb-ex-id').value,
         sets: Number(r.querySelector('.rb-ex-sets').value) || 3,
@@ -1860,8 +1680,7 @@
         weight: Number(r.querySelector('.rb-ex-weight').value) || 0,
         rest: 90
       }));
-
-      const newRoutine = {
+      appState.routines.unshift({
         id: 'rut-' + Date.now(),
         name: document.getElementById('rb-name').value.trim(),
         level: document.getElementById('rb-level').value,
@@ -1871,9 +1690,7 @@
         forSale: document.getElementById('rb-for-sale').checked,
         price: Number(document.getElementById('rb-price').value) || 29,
         exercises
-      };
-
-      appState.routines.unshift(newRoutine);
+      });
       saveState();
       renderRoutines();
       closeModal('modal-routine-builder');
@@ -1891,19 +1708,15 @@
       const routine = appState.routines.find(r => r.id === routineId);
       if (!routine) return;
       appState.previewSaleRoutineId = routineId;
-
       document.getElementById('sale-modal-title').textContent = routine.name;
       document.getElementById('sale-modal-desc').textContent = routine.description;
       document.getElementById('sale-modal-price').textContent = `$${routine.price} USD`;
       document.getElementById('sale-modal-level').textContent = `Nivel: ${routine.level}`;
       document.getElementById('sale-modal-duration').textContent = `Duración: ${routine.duration}`;
-
-      const includesUl = document.getElementById('sale-modal-includes');
-      includesUl.innerHTML = routine.exercises.map(item => {
+      document.getElementById('sale-modal-includes').innerHTML = routine.exercises.map(item => {
         const ex = appState.exercises.find(e => e.id === item.exerciseId);
         return `<li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400"></i> ${ex ? ex.name : 'Ejercicio'} — ${item.sets} series x ${item.reps}</li>`;
       }).join('');
-
       openModal('modal-sale-preview');
       lucide.createIcons();
     }
@@ -1915,7 +1728,7 @@
     }
 
     function copySaleLink() {
-      const dummyUrl = `https://BLACKFORJA.app/plan/${appState.previewSaleRoutineId || 'pro'}`;
+      const dummyUrl = `${APP_PUBLIC_URL}#plan=${appState.previewSaleRoutineId || 'pro'}`;
       const tempInput = document.createElement('input');
       tempInput.value = dummyUrl;
       document.body.appendChild(tempInput);
@@ -1925,73 +1738,15 @@
       showToast('Enlace de pago copiado al portapapeles', 'info');
     }
 
-    // ==================== SECCIÓN 3: BIBLIOTECA VISUAL DE EJERCICIOS ====================
+    // ==================== SECCIÓN 3: EJERCICIOS ====================
     function getExerciseSvgIllustration(svgType) {
-      // Ilustraciones vectoriales técnicas estilo app fitness
       const illustrations = {
-        bench: `
-          <svg viewBox="0 0 200 110" class="w-full h-full">
-            <rect x="35" y="72" width="130" height="8" rx="4" fill="#334155"/>
-            <rect x="50" y="80" width="8" height="20" fill="#1E293B"/>
-            <rect x="142" y="80" width="8" height="20" fill="#1E293B"/>
-            <!-- Atleta -->
-            <circle cx="52" cy="58" r="9" fill="#3B82F6"/>
-            <path d="M62 64 L125 64 L145 88" stroke="#64748B" stroke-width="8" stroke-linecap="round" fill="none"/>
-            <!-- Pectoral resaltado -->
-            <ellipse cx="82" cy="61" rx="13" ry="6" fill="#EF4444"/>
-            <!-- Brazos y barra -->
-            <path d="M82 60 L82 28" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"/>
-            <line x1="45" y1="28" x2="119" y2="28" stroke="#E2E8F0" stroke-width="3"/>
-            <rect x="40" y="18" width="6" height="20" rx="2" fill="#3B82F6"/>
-            <rect x="118" y="18" width="6" height="20" rx="2" fill="#3B82F6"/>
-          </svg>`,
-        squat: `
-          <svg viewBox="0 0 200 110" class="w-full h-full">
-            <line x1="30" y1="98" x2="170" y2="98" stroke="#334155" stroke-width="3"/>
-            <circle cx="100" cy="24" r="9" fill="#3B82F6"/>
-            <path d="M100 34 L94 62 L116 76 L104 96" stroke="#64748B" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <!-- Cuádriceps/Glúteos resaltados -->
-            <path d="M94 62 L116 76" stroke="#EF4444" stroke-width="9" stroke-linecap="round"/>
-            <line x1="65" y1="36" x2="135" y2="36" stroke="#E2E8F0" stroke-width="3"/>
-            <rect x="60" y="26" width="6" height="20" rx="2" fill="#3B82F6"/>
-            <rect x="134" y="26" width="6" height="20" rx="2" fill="#3B82F6"/>
-          </svg>`,
-        pull: `
-          <svg viewBox="0 0 200 110" class="w-full h-full">
-            <line x1="40" y1="16" x2="160" y2="16" stroke="#E2E8F0" stroke-width="4" stroke-linecap="round"/>
-            <circle cx="100" cy="36" r="8" fill="#3B82F6"/>
-            <path d="M100 45 L100 78 L95 100" stroke="#64748B" stroke-width="8" stroke-linecap="round" fill="none"/>
-            <!-- Dorsal resaltado -->
-            <path d="M92 48 L108 48 L103 68 L97 68 Z" fill="#EF4444"/>
-            <path d="M92 48 L75 18 M108 48 L125 18" stroke="#94A3B8" stroke-width="5" stroke-linecap="round"/>
-          </svg>`,
-        row: `
-          <svg viewBox="0 0 200 110" class="w-full h-full">
-            <line x1="30" y1="98" x2="170" y2="98" stroke="#334155" stroke-width="3"/>
-            <circle cx="132" cy="42" r="8" fill="#3B82F6"/>
-            <path d="M72 96 L84 62 L124 46" stroke="#64748B" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <path d="M92 58 L118 48" stroke="#EF4444" stroke-width="9" stroke-linecap="round"/>
-            <path d="M116 50 L116 82" stroke="#94A3B8" stroke-width="5" stroke-linecap="round"/>
-            <circle cx="116" cy="86" r="10" fill="#3B82F6"/>
-          </svg>`,
-        press: `
-          <svg viewBox="0 0 200 110" class="w-full h-full">
-            <line x1="40" y1="100" x2="160" y2="100" stroke="#334155" stroke-width="3"/>
-            <circle cx="100" cy="40" r="8" fill="#3B82F6"/>
-            <path d="M100 49 L100 78 L94 98 M100 78 L106 98" stroke="#64748B" stroke-width="7" stroke-linecap="round" fill="none"/>
-            <circle cx="88" cy="52" r="6" fill="#EF4444"/>
-            <circle cx="112" cy="52" r="6" fill="#EF4444"/>
-            <path d="M88 52 L88 20 M112 52 L112 20" stroke="#94A3B8" stroke-width="5" stroke-linecap="round"/>
-            <line x1="65" y1="20" x2="135" y2="20" stroke="#E2E8F0" stroke-width="3"/>
-          </svg>`,
-        curl: `
-          <svg viewBox="0 0 200 110" class="w-full h-full">
-            <circle cx="95" cy="30" r="9" fill="#3B82F6"/>
-            <path d="M95 40 L95 92" stroke="#64748B" stroke-width="10" stroke-linecap="round"/>
-            <path d="M95 45 L95 66 L118 52" stroke="#94A3B8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <ellipse cx="105" cy="59" rx="7" ry="4" transform="rotate(-30 105 59)" fill="#EF4444"/>
-            <circle cx="121" cy="50" r="6" fill="#3B82F6"/>
-          </svg>`
+        bench: `<svg viewBox="0 0 200 110" class="w-full h-full"><rect x="35" y="72" width="130" height="8" rx="4" fill="#334155"/><rect x="50" y="80" width="8" height="20" fill="#1E293B"/><rect x="142" y="80" width="8" height="20" fill="#1E293B"/><circle cx="52" cy="58" r="9" fill="#3B82F6"/><path d="M62 64 L125 64 L145 88" stroke="#64748B" stroke-width="8" stroke-linecap="round" fill="none"/><ellipse cx="82" cy="61" rx="13" ry="6" fill="#EF4444"/><path d="M82 60 L82 28" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"/><line x1="45" y1="28" x2="119" y2="28" stroke="#E2E8F0" stroke-width="3"/><rect x="40" y="18" width="6" height="20" rx="2" fill="#3B82F6"/><rect x="118" y="18" width="6" height="20" rx="2" fill="#3B82F6"/></svg>`,
+        squat: `<svg viewBox="0 0 200 110" class="w-full h-full"><line x1="30" y1="98" x2="170" y2="98" stroke="#334155" stroke-width="3"/><circle cx="100" cy="24" r="9" fill="#3B82F6"/><path d="M100 34 L94 62 L116 76 L104 96" stroke="#64748B" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M94 62 L116 76" stroke="#EF4444" stroke-width="9" stroke-linecap="round"/><line x1="65" y1="36" x2="135" y2="36" stroke="#E2E8F0" stroke-width="3"/><rect x="60" y="26" width="6" height="20" rx="2" fill="#3B82F6"/><rect x="134" y="26" width="6" height="20" rx="2" fill="#3B82F6"/></svg>`,
+        pull: `<svg viewBox="0 0 200 110" class="w-full h-full"><line x1="40" y1="16" x2="160" y2="16" stroke="#E2E8F0" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="36" r="8" fill="#3B82F6"/><path d="M100 45 L100 78 L95 100" stroke="#64748B" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M92 48 L108 48 L103 68 L97 68 Z" fill="#EF4444"/><path d="M92 48 L75 18 M108 48 L125 18" stroke="#94A3B8" stroke-width="5" stroke-linecap="round"/></svg>`,
+        row: `<svg viewBox="0 0 200 110" class="w-full h-full"><line x1="30" y1="98" x2="170" y2="98" stroke="#334155" stroke-width="3"/><circle cx="132" cy="42" r="8" fill="#3B82F6"/><path d="M72 96 L84 62 L124 46" stroke="#64748B" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M92 58 L118 48" stroke="#EF4444" stroke-width="9" stroke-linecap="round"/><path d="M116 50 L116 82" stroke="#94A3B8" stroke-width="5" stroke-linecap="round"/><circle cx="116" cy="86" r="10" fill="#3B82F6"/></svg>`,
+        press: `<svg viewBox="0 0 200 110" class="w-full h-full"><line x1="40" y1="100" x2="160" y2="100" stroke="#334155" stroke-width="3"/><circle cx="100" cy="40" r="8" fill="#3B82F6"/><path d="M100 49 L100 78 L94 98 M100 78 L106 98" stroke="#64748B" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="88" cy="52" r="6" fill="#EF4444"/><circle cx="112" cy="52" r="6" fill="#EF4444"/><path d="M88 52 L88 20 M112 52 L112 20" stroke="#94A3B8" stroke-width="5" stroke-linecap="round"/><line x1="65" y1="20" x2="135" y2="20" stroke="#E2E8F0" stroke-width="3"/></svg>`,
+        curl: `<svg viewBox="0 0 200 110" class="w-full h-full"><circle cx="95" cy="30" r="9" fill="#3B82F6"/><path d="M95 40 L95 92" stroke="#64748B" stroke-width="10" stroke-linecap="round"/><path d="M95 45 L95 66 L118 52" stroke="#94A3B8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><ellipse cx="105" cy="59" rx="7" ry="4" transform="rotate(-30 105 59)" fill="#EF4444"/><circle cx="121" cy="50" r="6" fill="#3B82F6"/></svg>`
       };
       return illustrations[svgType] || illustrations.bench;
     }
@@ -2021,9 +1776,7 @@
                 ${getExerciseSvgIllustration(ex.svgType)}
               </div>
               <div class="flex items-center justify-between gap-2 mb-1.5">
-                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-blue-500/15 text-accentBlue">
-                  ${muscleObj ? muscleObj.name : ex.muscle}
-                </span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-blue-500/15 text-accentBlue">${muscleObj ? muscleObj.name : ex.muscle}</span>
                 <span class="text-[11px] text-slate-400">${ex.level}</span>
               </div>
               <h3 class="text-sm font-bold text-white group-hover:text-accentBlue transition line-clamp-1">${ex.name}</h3>
@@ -2043,7 +1796,6 @@
     function openExerciseDetail(exId) {
       const ex = appState.exercises.find(e => e.id === exId);
       if (!ex) return;
-
       const muscleObj = MUSCLE_GROUPS.find(m => m.id === ex.muscle);
       document.getElementById('ex-modal-muscle-badge').textContent = muscleObj ? muscleObj.name : ex.muscle;
       document.getElementById('ex-modal-title').textContent = ex.name;
@@ -2051,10 +1803,7 @@
       document.getElementById('ex-modal-secondary').textContent = ex.secondary || 'Ninguno directo';
       document.getElementById('ex-modal-level').textContent = ex.level;
       document.getElementById('ex-modal-tip').textContent = ex.tip || 'Mantén una técnica limpia y controlada en todo el rango de movimiento.';
-
-      const stepsEl = document.getElementById('ex-modal-steps');
-      stepsEl.innerHTML = ex.steps.map(s => `<li>${s}</li>`).join('');
-
+      document.getElementById('ex-modal-steps').innerHTML = ex.steps.map(s => `<li>${s}</li>`).join('');
       openModal('modal-exercise-detail');
     }
 
@@ -2069,16 +1818,10 @@
     function saveCustomExercise(e) {
       e.preventDefault();
       const muscle = document.getElementById('new-ex-muscle').value;
-      const svgMap = {
-        pecho: 'bench', espalda: 'pull', hombros: 'press',
-        biceps: 'curl', triceps: 'curl', abdomen: 'pull',
-        cuadriceps: 'squat', isquiotibiales: 'row', gluteos: 'squat', pantorrillas: 'squat'
-      };
-
+      const svgMap = { pecho: 'bench', espalda: 'pull', hombros: 'press', biceps: 'curl', triceps: 'curl', abdomen: 'pull', cuadriceps: 'squat', isquiotibiales: 'row', gluteos: 'squat', pantorrillas: 'squat' };
       const rawSteps = document.getElementById('new-ex-steps').value.trim();
       const stepsArr = rawSteps.split('.').map(s => s.trim()).filter(Boolean);
-
-      const newEx = {
+      appState.exercises.unshift({
         id: 'ex-' + Date.now(),
         name: document.getElementById('new-ex-name').value.trim(),
         muscle,
@@ -2087,18 +1830,43 @@
         svgType: svgMap[muscle] || 'bench',
         steps: stepsArr.length ? stepsArr : [rawSteps],
         tip: document.getElementById('new-ex-tip').value.trim() || 'Controla la fase excéntrica de cada repetición.'
-      };
-
-      appState.exercises.unshift(newEx);
+      });
       saveState();
       renderExercises();
       closeModal('modal-new-exercise');
       showToast('Ejercicio agregado a tu biblioteca', 'success');
     }
 
-    // ==================== SECCIÓN 4: SEGUIMIENTO DE ALUMNOS & HISTORIAL ====================
+    // ==================== SECCIÓN 4: ALUMNOS Y WHATSAPP ====================
+    function buildWhatsAppInviteMessage(client) {
+      const firstName = (client.name || 'Alumno').trim().split(' ')[0];
+      const personalUrl = `${APP_PUBLIC_URL}#c=${client.id}`;
+      return (
+        `¡Hola ${firstName}! Tu rutina de ${COACH_DISPLAY_NAME} está acá: ${personalUrl} (PIN: ${client.pin})\n\n` +
+        `📲 Tip: abrila en Chrome (o Safari en iPhone) y agregala a tu pantalla de inicio: ⋮ → "Agregar a la pantalla de inicio".`
+      );
+    }
+
+    function sendClientWhatsApp(clientId) {
+      const client = appState.clients.find(c => c.id === clientId);
+      if (!client) return;
+      const cleanPhone = String(client.phone || '').replace(/\D/g, '');
+      const text = encodeURIComponent(buildWhatsAppInviteMessage(client));
+      const waUrl = cleanPhone
+        ? `https://wa.me/${cleanPhone}?text=${text}`
+        : `https://wa.me/?text=${text}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    function copyClientWhatsAppText(clientId) {
+      const client = appState.clients.find(c => c.id === clientId);
+      if (!client) return;
+      const msg = buildWhatsAppInviteMessage(client);
+      navigator.clipboard?.writeText(msg).catch(() => {});
+      showToast(`Mensaje para ${client.name.split(' ')[0]} copiado`, 'info');
+    }
+
     function renderClientsAndHistory() {
-      // Renderizar tarjetas de clientes (Modo Coach)
       const clientsContainer = document.getElementById('coach-clients-container');
       clientsContainer.innerHTML = appState.clients.map(client => {
         const assignedRoutine = appState.routines.find(r => r.id === client.routineId);
@@ -2115,6 +1883,7 @@
                   <div>
                     <h3 class="text-base font-bold text-white">${client.name}</h3>
                     <p class="text-xs text-slate-400">${client.goal}</p>
+                    <p class="text-[11px] font-mono text-slate-400 mt-0.5">Tel: ${client.phone || 'Sin número'} • PIN: <span class="text-emerald-400 font-bold">${client.pin}</span></p>
                   </div>
                 </div>
                 <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-bgMain border border-borderSubtle ${fatigueMeta.textClass}">
@@ -2122,7 +1891,6 @@
                 </span>
               </div>
 
-              <!-- Métricas de adherencia y última sesión -->
               <div class="grid grid-cols-2 gap-2.5 mb-3">
                 <div class="bg-bgMain p-2.5 rounded-xl border border-borderSubtle">
                   <p class="text-[11px] text-slate-400">Adherencia</p>
@@ -2142,19 +1910,28 @@
               <p class="text-xs text-slate-300 italic mb-4">"${client.notes}"</p>
             </div>
 
-            <div class="pt-3 border-t border-borderSubtle flex flex-wrap items-center gap-2">
-              <button onclick="inspectClientFatigue('${client.id}')" class="flex-1 py-2 px-3 rounded-xl bg-bgMain hover:bg-bgHover border border-borderSubtle text-xs font-semibold text-white flex items-center justify-center gap-1.5 transition">
-                <i data-lucide="activity" class="w-3.5 h-3.5 text-accentBlue"></i> Ver Fatiga
-              </button>
-              <button onclick="openAssignRoutineModal('${client.id}')" class="flex-1 py-2 px-3 rounded-xl bg-accentBlue/15 hover:bg-accentBlue/25 border border-accentBlue/30 text-xs font-bold text-accentBlue flex items-center justify-center gap-1.5 transition">
-                <i data-lucide="send" class="w-3.5 h-3.5"></i> Asignar Rutina
-              </button>
+            <div class="space-y-2 pt-3 border-t border-borderSubtle">
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="inspectClientFatigue('${client.id}')" class="flex-1 py-2 px-3 rounded-xl bg-bgMain hover:bg-bgHover border border-borderSubtle text-xs font-semibold text-white flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="activity" class="w-3.5 h-3.5 text-accentBlue"></i> Ver Fatiga
+                </button>
+                <button onclick="openAssignRoutineModal('${client.id}')" class="flex-1 py-2 px-3 rounded-xl bg-accentBlue/15 hover:bg-accentBlue/25 border border-accentBlue/30 text-xs font-bold text-accentBlue flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="send" class="w-3.5 h-3.5"></i> Asignar Rutina
+                </button>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="sendClientWhatsApp('${client.id}')" class="flex-1 py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Enviar por WhatsApp
+                </button>
+                <button onclick="copyClientWhatsAppText('${client.id}')" class="py-2 px-3 rounded-xl bg-bgMain hover:bg-bgHover border border-borderSubtle text-xs font-semibold text-slate-200 transition" title="Copiar mensaje">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
             </div>
           </div>
         `;
       }).join('');
 
-      // Renderizar historial de entrenamientos
       document.getElementById('workout-history-count').textContent = `${appState.history.length} sesiones`;
       const historyList = document.getElementById('workout-history-list');
 
@@ -2193,8 +1970,15 @@
       showToast('Mostrando mapa muscular del alumno', 'info');
     }
 
+    function generateRandomClientPin() {
+      const randomPin = String(Math.floor(1000 + Math.random() * 9000));
+      document.getElementById('client-pin').value = randomPin;
+    }
+
     function openAddClientModal() {
       document.getElementById('client-name').value = '';
+      document.getElementById('client-phone').value = '';
+      generateRandomClientPin();
       document.getElementById('client-goal').value = '';
       document.getElementById('client-notes').value = '';
 
@@ -2207,6 +1991,14 @@
     function saveNewClient(e) {
       e.preventDefault();
       const name = document.getElementById('client-name').value.trim();
+      const phone = document.getElementById('client-phone').value.trim();
+      const pin = document.getElementById('client-pin').value.trim();
+
+      if (!/^\d{4}$/.test(pin)) {
+        showToast('Ingresá un PIN de 4 números para el alumno', 'warning');
+        return;
+      }
+
       const parts = name.split(' ');
       const initials = (parts[0][0] + (parts[1] ? parts[1][0] : '')).toUpperCase();
 
@@ -2214,6 +2006,8 @@
         id: 'cli-' + Date.now(),
         name,
         initials,
+        phone,
+        pin,
         goal: document.getElementById('client-goal').value.trim(),
         routineId: document.getElementById('client-routine-select').value,
         adherence: 100,
@@ -2228,20 +2022,17 @@
       renderProfileSelector();
       renderClientsAndHistory();
       closeModal('modal-add-client');
-      showToast(`Alumno ${name} registrado correctamente`, 'success');
+      showToast(`Alumno ${name} guardado (PIN: ${pin})`, 'success');
     }
 
     function openAssignRoutineModal(clientId) {
       const client = appState.clients.find(c => c.id === clientId);
       if (!client) return;
       appState.assignTargetClientId = clientId;
-
       document.getElementById('assign-client-label').textContent = `Alumno: ${client.name}`;
-      const dropdown = document.getElementById('assign-routine-dropdown');
-      dropdown.innerHTML = appState.routines.map(r =>
+      document.getElementById('assign-routine-dropdown').innerHTML = appState.routines.map(r =>
         `<option value="${r.id}" ${r.id === client.routineId ? 'selected' : ''}>${r.name}</option>`
       ).join('');
-
       openModal('modal-assign-routine');
     }
 
@@ -2256,20 +2047,16 @@
       closeModal('modal-assign-routine');
     }
 
-    // ==================== ENTRENAMIENTO EN VIVO (TRACKER INTERACTIVO) ====================
+    // ==================== ENTRENAMIENTO EN VIVO ====================
     function startQuickWorkoutFromSelector() {
-      if (appState.routines.length > 0) {
-        startLiveWorkout(appState.routines[0].id);
-      } else {
-        showToast('Crea una rutina primero para iniciar el entrenamiento', 'warning');
-      }
+      if (appState.routines.length > 0) startLiveWorkout(appState.routines[0].id);
+      else showToast('Crea una rutina primero para iniciar el entrenamiento', 'warning');
     }
 
     function startLiveWorkout(routineId) {
       const routine = appState.routines.find(r => r.id === routineId);
       if (!routine) return;
 
-      // Construir estructura editable de series para la sesión en curso
       appState.activeWorkout = {
         routineId: routine.id,
         routineName: routine.name,
@@ -2277,23 +2064,12 @@
           const exInfo = appState.exercises.find(e => e.id === item.exerciseId) || { name: 'Ejercicio', muscle: 'pecho' };
           const setsArray = [];
           for (let i = 1; i <= item.sets; i++) {
-            setsArray.push({
-              setNumber: i,
-              weight: item.weight || 20,
-              reps: parseInt(item.reps) || 10,
-              completed: false
-            });
+            setsArray.push({ setNumber: i, weight: item.weight || 20, reps: parseInt(item.reps) || 10, completed: false });
           }
-          return {
-            exerciseId: item.exerciseId,
-            name: exInfo.name,
-            muscle: exInfo.muscle,
-            sets: setsArray
-          };
+          return { exerciseId: item.exerciseId, name: exInfo.name, muscle: exInfo.muscle, sets: setsArray };
         })
       };
 
-      // Reiniciar reloj de sesión
       appState.liveSeconds = 0;
       clearInterval(appState.liveInterval);
       appState.liveInterval = setInterval(() => {
@@ -2326,9 +2102,7 @@
 
       let totalVol = 0;
       appState.activeWorkout.exercises.forEach(ex => {
-        ex.sets.forEach(s => {
-          if (s.completed) totalVol += (Number(s.weight) * Number(s.reps));
-        });
+        ex.sets.forEach(s => { if (s.completed) totalVol += (Number(s.weight) * Number(s.reps)); });
       });
       document.getElementById('live-volume-counter').textContent = `${totalVol.toLocaleString()} kg vol.`;
 
@@ -2345,27 +2119,18 @@
                 <i data-lucide="help-circle" class="w-4 h-4"></i>
               </button>
             </div>
-
-            <!-- Cabecera tabla series -->
             <div class="grid grid-cols-12 gap-2 text-[11px] font-bold text-slate-400 uppercase px-2 mb-2 text-center">
               <div class="col-span-2">Serie</div>
               <div class="col-span-4">Peso (kg)</div>
               <div class="col-span-4">Reps</div>
               <div class="col-span-2">Listo</div>
             </div>
-
             <div class="space-y-2">
               ${ex.sets.map((s, sIdx) => `
                 <div class="grid grid-cols-12 gap-2 items-center px-2 py-1.5 rounded-xl transition ${s.completed ? 'bg-emerald-500/15 border border-emerald-500/30' : 'bg-bgMain border border-borderSubtle'}">
-                  <div class="col-span-2 text-center font-mono text-xs font-bold ${s.completed ? 'text-emerald-400' : 'text-slate-300'}">
-                    ${s.setNumber}
-                  </div>
-                  <div class="col-span-4">
-                    <input type="number" value="${s.weight}" onchange="updateLiveSet(${exIdx}, ${sIdx}, 'weight', this.value)" class="w-full bg-bgCard border border-borderSubtle rounded-lg py-1.5 text-center font-mono text-sm font-bold text-white focus:outline-none focus:border-accentBlue" />
-                  </div>
-                  <div class="col-span-4">
-                    <input type="number" value="${s.reps}" onchange="updateLiveSet(${exIdx}, ${sIdx}, 'reps', this.value)" class="w-full bg-bgCard border border-borderSubtle rounded-lg py-1.5 text-center font-mono text-sm font-bold text-white focus:outline-none focus:border-accentBlue" />
-                  </div>
+                  <div class="col-span-2 text-center font-mono text-xs font-bold ${s.completed ? 'text-emerald-400' : 'text-slate-300'}">${s.setNumber}</div>
+                  <div class="col-span-4"><input type="number" value="${s.weight}" onchange="updateLiveSet(${exIdx}, ${sIdx}, 'weight', this.value)" class="w-full bg-bgCard border border-borderSubtle rounded-lg py-1.5 text-center font-mono text-sm font-bold text-white focus:outline-none focus:border-accentBlue" /></div>
+                  <div class="col-span-4"><input type="number" value="${s.reps}" onchange="updateLiveSet(${exIdx}, ${sIdx}, 'reps', this.value)" class="w-full bg-bgCard border border-borderSubtle rounded-lg py-1.5 text-center font-mono text-sm font-bold text-white focus:outline-none focus:border-accentBlue" /></div>
                   <div class="col-span-2 flex justify-center">
                     <button onclick="toggleLiveSetComplete(${exIdx}, ${sIdx})" class="w-8 h-8 rounded-lg flex items-center justify-center transition ${s.completed ? 'bg-emerald-500 text-slate-950' : 'bg-bgCard border border-borderSubtle text-slate-400 hover:text-white'}">
                       <i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>
@@ -2374,14 +2139,10 @@
                 </div>
               `).join('')}
             </div>
-
-            <button onclick="addLiveSet(${exIdx})" class="mt-3 w-full py-2 rounded-xl bg-bgMain hover:bg-bgHover border border-borderSubtle text-xs font-semibold text-slate-300 transition">
-              + Añadir Serie
-            </button>
+            <button onclick="addLiveSet(${exIdx})" class="mt-3 w-full py-2 rounded-xl bg-bgMain hover:bg-bgHover border border-borderSubtle text-xs font-semibold text-slate-300 transition">+ Añadir Serie</button>
           </div>
         `;
       }).join('');
-
       lucide.createIcons();
     }
 
@@ -2395,8 +2156,6 @@
       if (!appState.activeWorkout) return;
       const setObj = appState.activeWorkout.exercises[exIdx].sets[sIdx];
       setObj.completed = !setObj.completed;
-
-      // Si marca como completada, arrancar automáticamente el temporizador de descanso
       if (setObj.completed) {
         resetRestTimer(90);
         startRestTimer();
@@ -2408,16 +2167,10 @@
       if (!appState.activeWorkout) return;
       const sets = appState.activeWorkout.exercises[exIdx].sets;
       const lastSet = sets[sets.length - 1] || { weight: 20, reps: 10 };
-      sets.push({
-        setNumber: sets.length + 1,
-        weight: lastSet.weight,
-        reps: lastSet.reps,
-        completed: false
-      });
+      sets.push({ setNumber: sets.length + 1, weight: lastSet.weight, reps: lastSet.reps, completed: false });
       renderLiveWorkoutExercises();
     }
 
-    // Control Temporizador de Descanso + Sonido con Tone.js
     function formatTime(sec) {
       const m = Math.floor(sec / 60).toString().padStart(2, '0');
       const s = (sec % 60).toString().padStart(2, '0');
@@ -2455,7 +2208,6 @@
       clearInterval(appState.restInterval);
       appState.restRunning = true;
       document.getElementById('btn-rest-toggle').textContent = 'Pausar';
-
       appState.restInterval = setInterval(() => {
         if (appState.restSeconds > 0) {
           appState.restSeconds--;
@@ -2476,22 +2228,18 @@
           const synth = new Tone.Synth().toDestination();
           synth.triggerAttackRelease('C5', '8n');
         }
-      } catch (e) {
-        // Silenciar si el navegador bloquea audio sin gesto
-      }
+      } catch (e) {}
     }
 
     function finishLiveWorkout() {
       if (!appState.activeWorkout) return;
-
       let totalVolume = 0;
       let completedSets = 0;
       const musclesSet = new Set();
 
-      // Determinar a qué perfil aplicar la fatiga generada
-      const targetFatigue = appState.role === 'student' && appState.clients.length > 0
-        ? appState.clients[0].fatigue
-        : appState.selfFatigue;
+      const targetFatigue = appState.authType === 'student' && appState.loggedInStudentId
+        ? (appState.clients.find(c => c.id === appState.loggedInStudentId)?.fatigue || appState.selfFatigue)
+        : (appState.role === 'student' && appState.clients.length > 0 ? appState.clients[0].fatigue : appState.selfFatigue);
 
       appState.activeWorkout.exercises.forEach(ex => {
         let exCompletedSets = 0;
@@ -2511,10 +2259,8 @@
         if (exCompletedSets > 0) {
           const mObj = MUSCLE_GROUPS.find(m => m.id === ex.muscle);
           if (mObj) musclesSet.add(mObj.name);
-
-          // Impactar la fatiga del músculo trabajado
           if (targetFatigue[ex.muscle]) {
-            const fatigueDrop = exCompletedSets * 11; // ~11% de fatiga por serie efectiva
+            const fatigueDrop = exCompletedSets * 11;
             targetFatigue[ex.muscle].recovery = Math.max(15, targetFatigue[ex.muscle].recovery - fatigueDrop);
             targetFatigue[ex.muscle].weeklySets += exCompletedSets;
             targetFatigue[ex.muscle].lastTrained = 'Hoy, recién finalizado';
@@ -2529,7 +2275,6 @@
         return;
       }
 
-      // Guardar en historial
       const mins = Math.max(1, Math.round(appState.liveSeconds / 60));
       appState.history.unshift({
         id: 'hist-' + Date.now(),
@@ -2541,7 +2286,6 @@
         musclesWorked: Array.from(musclesSet)
       });
 
-      // Limpiar estado de entrenamiento activo
       clearInterval(appState.liveInterval);
       clearInterval(appState.restInterval);
       appState.activeWorkout = null;
@@ -2551,10 +2295,10 @@
       saveState();
       refreshAllUI();
       navigate('fatigue');
-      showToast(`¡Entrenamiento guardado! Mapa de fatiga muscular actualizado.`, 'success');
+      showToast('¡Entrenamiento guardado! Mapa de fatiga muscular actualizado.', 'success');
     }
 
-    // ==================== GESTIÓN GENÉRICA DE MODALES ====================
+    // ==================== MODALES E INICIALIZACIÓN ====================
     function openModal(id) {
       document.getElementById(id).classList.remove('hidden');
       lucide.createIcons();
@@ -2572,13 +2316,12 @@
       renderClientsAndHistory();
     }
 
-    // ==================== INICIALIZACIÓN ====================
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
-      setRole(appState.role);
       navigate('fatigue');
       refreshAllUI();
       lucide.createIcons();
+      showPinScreen();
     });
   </script>
 </body>
