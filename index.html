@@ -818,4 +818,1694 @@
           <i data-lucide="shopping-bag" class="w-4 h-4"></i> Simular Compra de Alumno
         </button>
         <button onclick="copySaleLink()" class="w-full py-2.5 rounded-xl bg-bgMain hover:bg-bgHover border border-borderSubtle text-slate-200 font-semibold text-xs transition flex items-center justify-center gap-2">
-          <i data-lucide="link" class="w-
+          <i data-lucide="link" class="w-3.5 h-3.5 text-accentBlue"></i> Copiar Enlace de Venta para Instagram/WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. MODAL: ENTRENAMIENTO EN VIVO -->
+  <div id="modal-live-workout" class="fixed inset-0 z-50 hidden bg-bgMain flex flex-col">
+    <div class="bg-bgCard border-b border-borderSubtle px-4 py-3 sm:px-6 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <button onclick="minimizeLiveWorkout()" class="p-2 rounded-xl bg-bgMain text-slate-400 hover:text-white" title="Minimizar">
+          <i data-lucide="chevron-down" class="w-5 h-5"></i>
+        </button>
+        <div>
+          <h3 id="live-workout-title" class="text-sm sm:text-base font-extrabold text-white">Hipertrofia Push</h3>
+          <div class="flex items-center gap-3 text-xs text-slate-400">
+            <span class="font-mono text-emerald-400 font-bold" id="live-elapsed-timer">00:00</span>
+            <span>•</span>
+            <span id="live-volume-counter" class="font-mono">0 kg vol.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="finishLiveWorkout()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs sm:text-sm transition shadow-lg shadow-emerald-500/20">
+          Finalizar
+        </button>
+      </div>
+    </div>
+
+    <div class="bg-bgCard/60 border-b border-borderSubtle px-4 py-2.5 sm:px-6 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <i data-lucide="timer" class="w-4 h-4 text-accentBlue"></i>
+        <span class="text-xs font-semibold text-slate-300">Descanso:</span>
+        <span id="rest-timer-display" class="font-mono text-base font-extrabold text-white bg-bgMain px-2.5 py-0.5 rounded-lg border border-borderSubtle">01:30</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="adjustRestTimer(-15)" class="px-2.5 py-1 rounded-lg bg-bgMain border border-borderSubtle text-xs font-mono text-slate-300 hover:text-white">-15s</button>
+        <button onclick="adjustRestTimer(15)" class="px-2.5 py-1 rounded-lg bg-bgMain border border-borderSubtle text-xs font-mono text-slate-300 hover:text-white">+15s</button>
+        <button onclick="toggleRestTimer()" id="btn-rest-toggle" class="px-3 py-1 rounded-lg bg-accentBlue text-white text-xs font-bold">Iniciar</button>
+        <button onclick="resetRestTimer(90)" class="px-2.5 py-1 rounded-lg bg-bgMain text-slate-400 hover:text-white text-xs">Reset</button>
+      </div>
+    </div>
+
+    <div id="live-exercises-container" class="flex-1 overflow-y-auto p-4 sm:p-6 max-w-3xl mx-auto w-full space-y-5"></div>
+  </div>
+
+  <!-- 6. MODAL: AGREGAR ALUMNO CON TELÉFONO Y PIN INDIVIDUAL -->
+  <div id="modal-add-client" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-bgCard border border-borderSubtle rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-white">Registrar Nuevo Alumno</h3>
+        <button onclick="closeModal('modal-add-client')" class="p-1.5 rounded-lg bg-bgMain text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="saveNewClient(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Nombre del Alumno</label>
+          <input type="text" id="client-name" required placeholder="Ej. Lucas" class="w-full bg-bgMain border border-borderSubtle rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-accentBlue" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Teléfono / WhatsApp (con código de país)</label>
+          <input type="tel" id="client-phone" required placeholder="Ej. 5493415551234" class="w-full bg-bgMain border border-borderSubtle rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-accentBlue" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">PIN de 4 Dígitos</label>
+            <div class="flex gap-1.5">
+              <input type="text" id="client-pin" required maxlength="4" pattern="[0-9]{4}" inputmode="numeric" placeholder="1234" class="w-full bg-bgMain border border-borderSubtle rounded-xl px-3 py-2.5 text-sm font-mono text-center tracking-widest text-white focus:outline-none focus:border-accentBlue" />
+              <button type="button" onclick="generateRandomClientPin()" class="px-2.5 rounded-xl bg-bgMain hover:bg-bgHover border border-borderSubtle text-xs font-bold text-accentBlue" title="Generar PIN aleatorio">
+                PIN
+              </button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Rutina Inicial</label>
+            <select id="client-routine-select" class="w-full bg-bgMain border border-borderSubtle rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-accentBlue"></select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Objetivo Principal</label>
+          <input type="text" id="client-goal" required placeholder="Ej. Recomposición corporal y fuerza" class="w-full bg-bgMain border border-borderSubtle rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-accentBlue" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Notas de Seguimiento</label>
+          <textarea id="client-notes" rows="2" placeholder="Lesiones previas, disponibilidad horaria..." class="w-full bg-bgMain border border-borderSubtle rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-accentBlue"></textarea>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-accentBlue hover:bg-accentBlueHover text-white font-bold text-sm transition">
+          Guardar Alumno
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 7. MODAL: ASIGNAR RUTINA A UN ALUMNO ESPECÍFICO -->
+  <div id="modal-assign-routine" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-bgCard border border-borderSubtle rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold text-white">Asignar Rutina</h3>
+        <button onclick="closeModal('modal-assign-routine')" class="p-1.5 rounded-lg bg-bgMain text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p id="assign-client-label" class="text-xs text-slate-400 mb-4">Alumno: Valentina Gómez</p>
+      <select id="assign-routine-dropdown" class="w-full bg-bgMain border border-borderSubtle rounded-xl px-3.5 py-2.5 text-sm text-white mb-4 focus:outline-none focus:border-accentBlue"></select>
+      <button onclick="confirmAssignRoutine()" class="w-full py-2.5 rounded-xl bg-accentBlue hover:bg-accentBlueHover text-white font-bold text-sm transition">
+        Confirmar Asignación
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- ==================== LÓGICA JAVASCRIPT DE LA APLICACIÓN ================= -->
+  <!-- ========================================================================= -->
+  <script>
+    const COACH_PINS = ['2026', '7777'];
+    const COACH_DISPLAY_NAME = 'Nico';
+    const APP_PUBLIC_URL = 'https://nicolasespinoza138-pixel.github.io/blackforja/';
+
+    const MUSCLE_GROUPS = [
+      { id: 'pecho', name: 'Pecho', weeklyTarget: 16 },
+      { id: 'espalda', name: 'Espalda', weeklyTarget: 16 },
+      { id: 'hombros', name: 'Hombros', weeklyTarget: 14 },
+      { id: 'biceps', name: 'Bíceps', weeklyTarget: 12 },
+      { id: 'triceps', name: 'Tríceps', weeklyTarget: 12 },
+      { id: 'abdomen', name: 'Abdomen', weeklyTarget: 10 },
+      { id: 'cuadriceps', name: 'Cuádriceps', weeklyTarget: 16 },
+      { id: 'isquiotibiales', name: 'Isquiotibiales', weeklyTarget: 12 },
+      { id: 'gluteos', name: 'Glúteos', weeklyTarget: 14 },
+      { id: 'pantorrillas', name: 'Pantorrillas', weeklyTarget: 10 },
+    ];
+
+    const DEFAULT_EXERCISES = [
+      {
+        id: 'ex-1', name: 'Press de Banca Plano con Barra', muscle: 'pecho',
+        secondary: 'Tríceps, Deltoides Anterior', level: 'Intermedio', svgType: 'bench',
+        steps: ['Acuéstate en el banco con los ojos justo debajo de la barra.', 'Retrae las escápulas y apoya firmemente los pies en el suelo.', 'Desciende la barra de forma controlada hasta tocar el esternón medio.', 'Empuja explosivamente hacia arriba manteniendo los codos a 45°.'],
+        tip: 'Evita abrir los codos a 90° para proteger el manguito rotador.'
+      },
+      {
+        id: 'ex-2', name: 'Aperturas Inclinadas con Mancuernas', muscle: 'pecho',
+        secondary: 'Deltoides Anterior', level: 'Principiante', svgType: 'bench',
+        steps: ['Ajusta el banco a 30 grados de inclinación.', 'Con una ligera flexión de codos, abre los brazos en arco amplio.', 'Siente el estiramiento en el pectoral superior y cierra con control.'],
+        tip: 'Imagina que abrazas un árbol grande; no conviertas el movimiento en un press.'
+      },
+      {
+        id: 'ex-3', name: 'Dominadas Pronas', muscle: 'espalda',
+        secondary: 'Bíceps, Core, Deltoides Posterior', level: 'Intermedio', svgType: 'pull',
+        steps: ['Agarra la barra ligeramente más ancho que tus hombros.', 'Inicia el movimiento deprimiendo los hombros hacia abajo.', 'Tracciona llevando el pecho hacia la barra hasta pasar la barbilla.', 'Desciende completamente controlando la fase excéntrica.'],
+        tip: 'Piensa en llevar los codos hacia tus bolsillos traseros, no en tirar con las manos.'
+      },
+      {
+        id: 'ex-4', name: 'Remo con Barra Pendlay', muscle: 'espalda',
+        secondary: 'Romboides, Trapecio, Isquiotibiales', level: 'Avanzado', svgType: 'row',
+        steps: ['Coloca el torso casi paralelo al suelo con espalda neutra.', 'Tira de la barra explosivamente hacia la boca del estómago.', 'Apoya la barra brevemente en el suelo en cada repetición.'],
+        tip: 'Mantén el abdomen bloqueado para evitar redondear la zona lumbar.'
+      },
+      {
+        id: 'ex-5', name: 'Press Militar con Barra de Pie', muscle: 'hombros',
+        secondary: 'Tríceps, Core', level: 'Intermedio', svgType: 'press',
+        steps: ['Sujeta la barra apoyada sobre tus clavículas con agarre cerrado.', 'Contrae glúteos y abdomen para evitar hiperextender la espalda.', 'Empuja la barra en línea vertical pasando cerca del rostro.'],
+        tip: 'Mete ligeramente la cabeza hacia adelante una vez la barra supere la frente.'
+      },
+      {
+        id: 'ex-6', name: 'Elevaciones Laterales con Mancuernas', muscle: 'hombros',
+        secondary: 'Trapecio Superior', level: 'Principiante', svgType: 'press',
+        steps: ['De pie con leve inclinación frontal, mancuernas a los costados.', 'Eleva los brazos hacia los lados hasta la altura de los hombros.', 'Desciende lentamente en 2-3 segundos sin balancear el torso.'],
+        tip: 'Guía el movimiento con los codos y mantén el meñique ligeramente elevado.'
+      },
+      {
+        id: 'ex-7', name: 'Curl de Bíceps con Barra Z', muscle: 'biceps',
+        secondary: 'Braquial, Antebrazo', level: 'Principiante', svgType: 'curl',
+        steps: ['Sujeta la barra Z en el agarre angulado cómodo para tus muñecas.', 'Pega los codos a los costados del torso sin moverlos hacia adelante.', 'Flexiona hasta contraer al máximo el bíceps y baja controlado.'],
+        tip: 'Evita impulsarte con la cadera en las últimas repeticiones.'
+      },
+      {
+        id: 'ex-8', name: 'Extensión de Tríceps en Polea con Cuerda', muscle: 'triceps',
+        secondary: 'Ancóneo', level: 'Principiante', svgType: 'curl',
+        steps: ['Fija los codos a los costados con el torso ligeramente inclinado.', 'Extiende los antebrazos hacia abajo separando la cuerda al final.', 'Regresa hasta un ángulo de 90° sin despegar los codos.'],
+        tip: 'Haz una pausa de 1 segundo en la contracción máxima abajo.'
+      },
+      {
+        id: 'ex-9', name: 'Sentadilla Trasera Barra Alta', muscle: 'cuadriceps',
+        secondary: 'Glúteos, Core, Erectores', level: 'Intermedio', svgType: 'squat',
+        steps: ['Apoya la barra sobre los trapecios y abre los pies al ancho de hombros.', 'Inhala profundo, activa el core y desciende flexionando cadera y rodillas.', 'Rompe el paralelo manteniendo las rodillas alineadas con la punta del pie.', 'Empuja el suelo con toda la planta para subir con potencia.'],
+        tip: 'Mantén el pecho orgulloso y la mirada fija en un punto neutro al frente.'
+      },
+      {
+        id: 'ex-10', name: 'Peso Muerto Rumano con Barra', muscle: 'isquiotibiales',
+        secondary: 'Glúteos, Espalda Baja', level: 'Intermedio', svgType: 'row',
+        steps: ['Con rodillas semi-flexionadas y fijas, lleva la cadera hacia atrás.', 'Desliza la barra pegada a los muslos hasta sentir tensión máxima en isquios.', 'Extiende la cadera contrayendo glúteos para volver a la vertical.'],
+        tip: 'El movimiento termina cuando tu cadera deja de ir hacia atrás, no al tocar el piso.'
+      },
+      {
+        id: 'ex-11', name: 'Hip Thrust con Barra', muscle: 'gluteos',
+        secondary: 'Isquiotibiales, Cuádriceps', level: 'Principiante', svgType: 'squat',
+        steps: ['Apoya la parte inferior de las escápulas en un banco estable.', 'Coloca la barra acolchada sobre el pliegue de la cadera.', 'Eleva la pelvis hasta alinear hombros, cadera y rodillas a 90°.'],
+        tip: 'Mantén la barbilla pegada al pecho y realiza retroversión pélvica arriba.'
+      },
+      {
+        id: 'ex-12', name: 'Elevación de Talones de Pie', muscle: 'pantorrillas',
+        secondary: 'Sóleo', level: 'Principiante', svgType: 'squat',
+        steps: ['Apoya el metatarso sobre un escalón dejando los talones libres.', 'Desciende los talones al máximo para estirar el gemelo.', 'Sube explosivamente hasta quedar en punta de pies y sostén 1 segundo.'],
+        tip: 'No rebotes en el fondo; controla cada milímetro del recorrido.'
+      },
+      {
+        id: 'ex-13', name: 'Crunch en Polea Alta (Cable Crunch)', muscle: 'abdomen',
+        secondary: 'Oblicuos', level: 'Intermedio', svgType: 'pull',
+        steps: ['Arrodíllate frente a la polea alta sujetando la cuerda junto a tus sienes.', 'Flexiona la columna enrollando el torso hacia tus muslos.', 'Exhala todo el aire al contraer el recto abdominal.'],
+        tip: 'No bajes sentado hacia los talones; mantén la cadera fija.'
+      }
+    ];
+
+    const DEFAULT_ROUTINES = [
+      {
+        id: 'rut-1', name: 'Hipertrofia Push / Pull / Legs', level: 'Intermedio', duration: '8 Semanas',
+        daysPerWeek: '5 días / sem', description: 'Sistema clásico de alta frecuencia para maximizar síntesis proteica y estética muscular.',
+        forSale: true, price: 39,
+        exercises: [
+          { exerciseId: 'ex-1', sets: 4, reps: '8-10', weight: 80, rest: 120, superset: '' },
+          { exerciseId: 'ex-5', sets: 3, reps: '10-12', weight: 45, rest: 90, superset: '' },
+          { exerciseId: 'ex-2', sets: 3, reps: '12-15', weight: 22, rest: 75, superset: '' },
+          { exerciseId: 'ex-8', sets: 3, reps: '12-15', weight: 25, rest: 60, superset: '' },
+        ]
+      },
+      {
+        id: 'rut-2', name: 'Fuerza Full Body 3 Días', level: 'Principiante', duration: '6 Semanas',
+        daysPerWeek: '3 días / sem', description: 'Ideal para ganar fuerza base en movimientos multiarticulares con alta recuperación.',
+        forSale: true, price: 25,
+        exercises: [
+          { exerciseId: 'ex-9', sets: 4, reps: '6-8', weight: 90, rest: 150, superset: '' },
+          { exerciseId: 'ex-1', sets: 4, reps: '6-8', weight: 75, rest: 120, superset: '' },
+          { exerciseId: 'ex-3', sets: 3, reps: '8-10', weight: 10, rest: 120, superset: '' },
+          { exerciseId: 'ex-13', sets: 3, reps: '15', weight: 30, rest: 60, superset: '' },
+        ]
+      },
+      {
+        id: 'rut-3', name: 'Glúteos y Piernas Élite', level: 'Avanzado', duration: '10 Semanas',
+        daysPerWeek: '4 días / sem', description: 'Especialización de tren inferior con énfasis en cadena posterior, glúteo medio y cuádriceps.',
+        forSale: true, price: 45,
+        exercises: [
+          { exerciseId: 'ex-11', sets: 4, reps: '8-10', weight: 120, rest: 120, superset: '' },
+          { exerciseId: 'ex-9', sets: 4, reps: '8-10', weight: 85, rest: 120, superset: '' },
+          { exerciseId: 'ex-10', sets: 3, reps: '10-12', weight: 70, rest: 90, superset: '' },
+          { exerciseId: 'ex-12', sets: 4, reps: '15-20', weight: 40, rest: 60, superset: '' },
+        ]
+      }
+    ];
+
+    const DEFAULT_FATIGUE_SELF = {
+      pecho: { recovery: 38, weeklySets: 14, lastTrained: 'Ayer, 18:30', recent: ['Press de Banca Plano (4x8 @ 85kg)', 'Aperturas Inclinadas (3x12 @ 24kg)'] },
+      espalda: { recovery: 88, weeklySets: 12, lastTrained: 'Hace 3 días', recent: ['Dominadas Pronas (4x10)', 'Remo Pendlay (3x8 @ 70kg)'] },
+      hombros: { recovery: 56, weeklySets: 11, lastTrained: 'Ayer, 19:10', recent: ['Press Militar Barra (3x10 @ 45kg)', 'Elevaciones Laterales (4x15 @ 12kg)'] },
+      biceps: { recovery: 92, weeklySets: 9, lastTrained: 'Hace 3 días', recent: ['Curl con Barra Z (3x12 @ 32kg)'] },
+      triceps: { recovery: 42, weeklySets: 10, lastTrained: 'Ayer, 19:35', recent: ['Extensión en Polea (4x12 @ 28kg)'] },
+      abdomen: { recovery: 85, weeklySets: 6, lastTrained: 'Hace 2 días', recent: ['Crunch en Polea Alta (3x15 @ 35kg)'] },
+      cuadriceps: { recovery: 74, weeklySets: 12, lastTrained: 'Hace 2 días', recent: ['Sentadilla Trasera (4x8 @ 105kg)'] },
+      isquiotibiales: { recovery: 68, weeklySets: 10, lastTrained: 'Hace 2 días', recent: ['Peso Muerto Rumano (3x10 @ 80kg)'] },
+      gluteos: { recovery: 81, weeklySets: 10, lastTrained: 'Hace 2 días', recent: ['Hip Thrust con Barra (4x10 @ 130kg)'] },
+      pantorrillas: { recovery: 96, weeklySets: 8, lastTrained: 'Hace 4 días', recent: ['Elevación de Talones (4x18 @ 50kg)'] },
+    };
+
+    const DEFAULT_CLIENTS = [
+      {
+        id: 'cli-1', name: 'Valentina Gómez', initials: 'VG', phone: '5493415550101', pin: '1234',
+        goal: 'Hipertrofia Glúteos & Piernas', routineId: 'rut-3', adherence: 94, lastSession: 'Hoy, 09:15', fatigueScore: 62,
+        notes: 'Excelente progresión en Hip Thrust (+10kg este mes).',
+        fatigue: JSON.parse(JSON.stringify(DEFAULT_FATIGUE_SELF))
+      },
+      {
+        id: 'cli-2', name: 'Martín Álvarez', initials: 'MA', phone: '5493415550102', pin: '4321',
+        goal: 'Fuerza & Masa Muscular', routineId: 'rut-1', adherence: 86, lastSession: 'Ayer, 20:00', fatigueScore: 78,
+        notes: 'Molestia leve en hombro derecho resuelta; subir carga en banca.',
+        fatigue: JSON.parse(JSON.stringify(DEFAULT_FATIGUE_SELF))
+      },
+      {
+        id: 'cli-3', name: 'Lucas Fernández', initials: 'LF', phone: '5493415550103', pin: '2468',
+        goal: 'Acondicionamiento General', routineId: 'rut-2', adherence: 75, lastSession: 'Hace 3 días', fatigueScore: 93,
+        notes: 'Entrena lunes, miércoles y viernes por la mañana.',
+        fatigue: JSON.parse(JSON.stringify(DEFAULT_FATIGUE_SELF))
+      }
+    ];
+
+    const DEFAULT_HISTORY = [
+      {
+        id: 'hist-1', date: 'Ayer, 18:30', routineName: 'Hipertrofia Push / Pull / Legs',
+        duration: '54 min', totalVolume: 6420, completedSets: 13, musclesWorked: ['Pecho', 'Hombros', 'Tríceps']
+      },
+      {
+        id: 'hist-2', date: 'Hace 2 días', routineName: 'Glúteos y Piernas Élite',
+        duration: '62 min', totalVolume: 9850, completedSets: 15, musclesWorked: ['Cuádriceps', 'Glúteos', 'Isquiotibiales']
+      }
+    ];
+
+    let appState = {
+      authenticated: false,
+      authType: null,
+      loggedInStudentId: null,
+      role: 'coach',
+      currentSection: 'fatigue',
+      bodyView: 'front',
+      selectedMuscle: 'pecho',
+      selectedProfileId: 'self',
+      routineFilter: 'all',
+      exercises: [],
+      routines: [],
+      clients: [],
+      selfFatigue: {},
+      history: [],
+      activeWorkout: null,
+      liveSeconds: 0,
+      liveInterval: null,
+      restSeconds: 90,
+      restRunning: false,
+      restInterval: null,
+      previewSaleRoutineId: null,
+      assignTargetClientId: null
+    };
+
+    const SUPERSET_PALETTE = {
+      '':    { label: 'Normal', border: 'border-borderSubtle', badge: '' },
+      'SS1': { label: 'SS.1',   border: 'border-amber-400',    badge: 'bg-amber-500/20 text-amber-300 border border-amber-400/40' },
+      'SS2': { label: 'SS.2',   border: 'border-cyan-400',     badge: 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/40' },
+      'SS3': { label: 'SS.3',   border: 'border-fuchsia-400',  badge: 'bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-400/40' },
+      'SS4': { label: 'SS.4',   border: 'border-emerald-400',  badge: 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' },
+    };
+
+    let rbDraftDays = [];
+    let rbActiveDayIndex = 0;
+
+    function normalizeRoutineDays(routine) {
+      if (Array.isArray(routine?.days) && routine.days.length > 0) {
+        return routine.days.map((d, idx) => ({
+          id: d.id || `day-${idx + 1}`,
+          name: d.name || `Día ${idx + 1}`,
+          exercises: Array.isArray(d.exercises) ? d.exercises : []
+        }));
+      }
+      return [{
+        id: 'day-1',
+        name: 'Día 1',
+        exercises: Array.isArray(routine?.exercises) ? routine.exercises : []
+      }];
+    }
+
+    const STORAGE_KEY = 'BLACKFORJA_pro_v1';
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState.exercises = parsed.exercises || DEFAULT_EXERCISES;
+          appState.routines = parsed.routines || DEFAULT_ROUTINES;
+          appState.clients = (parsed.clients || DEFAULT_CLIENTS).map((c, idx) => ({
+            ...c,
+            phone: c.phone || '549341555010' + (idx + 1),
+            pin: c.pin || String(1000 + ((idx + 1) * 1111)).slice(0, 4)
+          }));
+          appState.selfFatigue = parsed.selfFatigue || DEFAULT_FATIGUE_SELF;
+          appState.history = parsed.history || DEFAULT_HISTORY;
+          appState.role = parsed.role || 'coach';
+        } else {
+          seedDefaultState();
+        }
+      } catch (e) {
+        console.error('Error cargando LocalStorage:', e);
+        seedDefaultState();
+      }
+    }
+
+    function seedDefaultState() {
+      appState.exercises = JSON.parse(JSON.stringify(DEFAULT_EXERCISES));
+      appState.routines = JSON.parse(JSON.stringify(DEFAULT_ROUTINES));
+      appState.clients = JSON.parse(JSON.stringify(DEFAULT_CLIENTS));
+      appState.selfFatigue = JSON.parse(JSON.stringify(DEFAULT_FATIGUE_SELF));
+      appState.history = JSON.parse(JSON.stringify(DEFAULT_HISTORY));
+      saveState();
+    }
+
+    function saveState() {
+      try {
+        const toSave = {
+          role: appState.role,
+          exercises: appState.exercises,
+          routines: appState.routines,
+          clients: appState.clients,
+          selfFatigue: appState.selfFatigue,
+          history: appState.history
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+        blackforjaSyncState(toSave);
+      } catch (e) {
+        console.error('Error guardando en LocalStorage:', e);
+      }
+    }
+
+    // ==================== AUTENTICACIÓN POR PIN DE 4 DÍGITOS ====================
+    function showPinScreen(customHint = '') {
+      const screen = document.getElementById('pin-lock-screen');
+      const input = document.getElementById('pin-code-input');
+      const errEl = document.getElementById('pin-error-msg');
+      const hintEl = document.getElementById('pin-welcome-hint');
+
+      errEl.textContent = '';
+      input.value = '';
+
+      const hashId = (window.location.hash || '').replace('#c=', '').trim();
+      const matchedClient = hashId ? appState.clients.find(c => c.id === hashId) : null;
+
+      if (customHint) {
+        hintEl.textContent = customHint;
+      } else if (matchedClient) {
+        hintEl.textContent = `Hola ${matchedClient.name.split(' ')[0]} — Ingresá tu PIN de 4 dígitos`;
+      } else {
+        hintEl.textContent = 'Ingresá tu PIN de 4 dígitos para continuar';
+      }
+
+      screen.classList.remove('hidden');
+      setTimeout(() => input.focus(), 100);
+    }
+
+    function verifyAccessPin() {
+      const input = document.getElementById('pin-code-input');
+      const errEl = document.getElementById('pin-error-msg');
+      const pin = (input.value || '').trim();
+
+      if (!/^\d{4}$/.test(pin)) {
+        errEl.textContent = 'El PIN debe tener exactamente 4 números.';
+        return;
+      }
+
+      if (COACH_PINS.includes(pin)) {
+        appState.authenticated = true;
+        appState.authType = 'coach';
+        appState.loggedInStudentId = null;
+        document.getElementById('pin-lock-screen').classList.add('hidden');
+        setRole('coach');
+        showToast(`Bienvenido ${COACH_DISPLAY_NAME} (Modo Coach)`, 'success');
+        return;
+      }
+
+      const student = appState.clients.find(c => String(c.pin).trim() === pin);
+      if (student) {
+        appState.authenticated = true;
+        appState.authType = 'student';
+        appState.loggedInStudentId = student.id;
+        appState.selectedProfileId = student.id;
+        document.getElementById('pin-lock-screen').classList.add('hidden');
+        applyStudentOnlyView(student);
+        showToast(`¡Bienvenido ${student.name}!`, 'success');
+        return;
+      }
+
+      errEl.textContent = 'PIN incorrecto. Revisá tu código de 4 dígitos.';
+      input.value = '';
+      input.focus();
+    }
+
+    function lockAppPin() {
+      appState.authenticated = false;
+      appState.authType = null;
+      appState.loggedInStudentId = null;
+      showPinScreen('Sesión bloqueada — Ingresá tu PIN de 4 dígitos');
+    }
+
+    function applyStudentOnlyView(student) {
+      appState.role = 'student';
+      document.getElementById('desktop-role-switch').classList.add('hidden');
+      document.getElementById('mobile-role-switch').classList.add('hidden');
+      document.getElementById('btn-reset-demo').classList.add('hidden');
+      document.getElementById('fatigue-profile-wrapper').classList.add('hidden');
+      document.getElementById('btn-create-routine').classList.add('hidden');
+      document.getElementById('btn-add-exercise').classList.add('hidden');
+      document.getElementById('btn-add-client').classList.add('hidden');
+      document.getElementById('coach-clients-container').classList.add('hidden');
+
+      document.getElementById('role-avatar').textContent = student.initials || 'AL';
+      document.getElementById('role-greeting').textContent = `Bienvenido — ${student.name}`;
+      document.getElementById('role-pill').textContent = 'ALUMNO';
+      document.getElementById('role-subtitle').textContent = `Objetivo: ${student.goal} • Rutina asignada por ${COACH_DISPLAY_NAME}.`;
+      document.getElementById('nav-clients-label').textContent = 'Mi Progreso';
+      document.getElementById('clients-section-title').textContent = 'Mi Historial de Entrenamientos';
+
+      refreshAllUI();
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      seedDefaultState();
+      refreshAllUI();
+      showToast('Datos de ejemplo restaurados correctamente', 'info');
+    }
+
+    // ==================== UTILIDADES ====================
+    function getFatigueColorMeta(recoveryPct) {
+      if (recoveryPct >= 80) {
+        return { hex: '#10B981', textClass: 'text-fatigueGreen', bgClass: 'bg-fatigueGreen', label: 'Recuperado', hoursLeft: '0h (Listo para entrenar)' };
+      } else if (recoveryPct >= 45) {
+        const hrs = Math.round(((100 - recoveryPct) / 100) * 48);
+        return { hex: '#F59E0B', textClass: 'text-fatigueAmber', bgClass: 'bg-fatigueAmber', label: 'Fatiga Media', hoursLeft: `~${hrs} horas` };
+      } else {
+        const hrs = Math.round(((100 - recoveryPct) / 100) * 60);
+        return { hex: '#EF4444', textClass: 'text-fatigueRed', bgClass: 'bg-fatigueRed', label: 'Alta Fatiga', hoursLeft: `~${hrs} horas` };
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-bgCard border-emerald-500/50 text-emerald-300',
+        info: 'bg-bgCard border-blue-500/50 text-blue-300',
+        warning: 'bg-bgCard border-amber-500/50 text-amber-300'
+      };
+      const icon = type === 'success' ? 'check-circle-2' : type === 'warning' ? 'alert-circle' : 'info';
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // ==================== NAVEGACIÓN Y ROL COACH ====================
+    function navigate(sectionId) {
+      appState.currentSection = sectionId;
+      document.querySelectorAll('.app-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`section-${sectionId}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const isActive = btn.dataset.nav === sectionId;
+        btn.className = isActive
+          ? 'nav-item w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all bg-accentBlue/15 text-accentBlue border border-accentBlue/30'
+          : 'nav-item w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all text-slate-400 hover:bg-bgHover hover:text-white';
+      });
+
+      document.querySelectorAll('.nav-item-mobile').forEach(btn => {
+        const isActive = btn.dataset.nav === sectionId;
+        btn.className = isActive
+          ? 'nav-item-mobile flex flex-col items-center justify-center gap-1 py-1 text-accentBlue'
+          : 'nav-item-mobile flex flex-col items-center justify-center gap-1 py-1 text-slate-400';
+      });
+
+      lucide.createIcons();
+    }
+
+    function setRole(role) {
+      if (appState.authType === 'student') {
+        const st = appState.clients.find(c => c.id === appState.loggedInStudentId) || appState.clients[0];
+        if (st) applyStudentOnlyView(st);
+        return;
+      }
+
+      appState.role = role;
+      saveState();
+
+      const isCoach = role === 'coach';
+      document.getElementById('desktop-role-switch').classList.remove('hidden');
+      document.getElementById('mobile-role-switch').classList.remove('hidden');
+      document.getElementById('btn-reset-demo').classList.remove('hidden');
+      document.getElementById('fatigue-profile-wrapper').classList.remove('hidden');
+      document.getElementById('btn-create-routine').classList.toggle('hidden', !isCoach);
+      document.getElementById('btn-add-exercise').classList.toggle('hidden', !isCoach);
+      document.getElementById('btn-add-client').classList.toggle('hidden', !isCoach);
+      document.getElementById('coach-clients-container').classList.toggle('hidden', !isCoach);
+
+      document.getElementById('btn-role-coach-desktop').className = isCoach
+        ? 'py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all bg-accentBlue text-white shadow'
+        : 'py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all text-slate-400 hover:text-white';
+
+      document.getElementById('btn-role-student-desktop').className = !isCoach
+        ? 'py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all bg-accentBlue text-white shadow'
+        : 'py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all text-slate-400 hover:text-white';
+
+      document.getElementById('btn-role-coach-mobile').className = isCoach
+        ? 'px-2.5 py-1 rounded-md text-[11px] font-semibold bg-accentBlue text-white transition'
+        : 'px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-400 transition';
+
+      document.getElementById('btn-role-student-mobile').className = !isCoach
+        ? 'px-2.5 py-1 rounded-md text-[11px] font-semibold bg-accentBlue text-white transition'
+        : 'px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-400 transition';
+
+      document.getElementById('role-avatar').textContent = isCoach ? 'NC' : 'VG';
+      document.getElementById('role-greeting').textContent = isCoach
+        ? `Panel de Entrenador — Coach ${COACH_DISPLAY_NAME}`
+        : 'Vista de Alumno — Valentina Gómez';
+      document.getElementById('role-pill').textContent = isCoach ? 'PRO COACH' : 'ALUMNO ACTIVO';
+      document.getElementById('role-subtitle').textContent = isCoach
+        ? 'Gestiona tus rutinas en venta, revisa la fatiga de tus alumnos y envía sus accesos por WhatsApp.'
+        : 'Explora los planes de tu entrenador, registra tus series y vigila tu recuperación muscular.';
+
+      document.getElementById('nav-clients-label').textContent = isCoach ? 'Alumnos & En Vivo' : 'Mi Progreso & Logs';
+      document.getElementById('clients-section-title').textContent = isCoach
+        ? 'Seguimiento de Alumnos & Sesiones'
+        : 'Mi Historial de Entrenamientos';
+
+      if (!isCoach && appState.clients.length > 0) {
+        appState.selectedProfileId = appState.clients[0].id;
+      } else {
+        appState.selectedProfileId = 'self';
+      }
+
+      refreshAllUI();
+    }
+
+    // ==================== SECCIÓN 1: MAPA DE FATIGA ====================
+    function renderProfileSelector() {
+      const select = document.getElementById('fatigue-profile-select');
+      let options = `<option value="self">Mi Perfil Atlético (Coach)</option>`;
+      appState.clients.forEach(c => {
+        options += `<option value="${c.id}">Alumno: ${c.name}</option>`;
+      });
+      select.innerHTML = options;
+      select.value = appState.selectedProfileId;
+    }
+
+    function changeFatigueProfile(profileId) {
+      appState.selectedProfileId = profileId;
+      renderFatigueMap();
+    }
+
+    function getActiveFatigueData() {
+      if (appState.selectedProfileId === 'self') return appState.selfFatigue;
+      const client = appState.clients.find(c => c.id === appState.selectedProfileId);
+      return client ? client.fatigue : appState.selfFatigue;
+    }
+
+    function setBodyView(view) {
+      appState.bodyView = view;
+      const frontSvg = document.getElementById('svg-body-front');
+      const backSvg = document.getElementById('svg-body-back');
+      const btnFront = document.getElementById('btn-view-front');
+      const btnBack = document.getElementById('btn-view-back');
+
+      if (view === 'front') {
+        frontSvg.classList.remove('hidden');
+        backSvg.classList.add('hidden');
+        btnFront.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-accentBlue text-white transition';
+        btnBack.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+      } else {
+        frontSvg.classList.add('hidden');
+        backSvg.classList.remove('hidden');
+        btnBack.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-accentBlue text-white transition';
+        btnFront.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+      }
+    }
+
+    function selectMuscle(muscleId) {
+      appState.selectedMuscle = muscleId;
+      const backOnly = ['espalda', 'triceps', 'gluteos', 'isquiotibiales'];
+      const frontOnly = ['pecho', 'biceps', 'abdomen', 'cuadriceps'];
+      if (backOnly.includes(muscleId) && appState.bodyView !== 'back') setBodyView('back');
+      else if (frontOnly.includes(muscleId) && appState.bodyView !== 'front') setBodyView('front');
+      renderFatigueMap();
+    }
+
+    function renderFatigueMap() {
+      const fatigueData = getActiveFatigueData();
+      let sumRecovery = 0;
+
+      MUSCLE_GROUPS.forEach(m => {
+        const data = fatigueData[m.id] || { recovery: 90, weeklySets: 0, lastTrained: 'Sin registro', recent: [] };
+        sumRecovery += data.recovery;
+        const meta = getFatigueColorMeta(data.recovery);
+
+        ['front', 'back'].forEach(side => {
+          const el = document.getElementById(`muscle-${m.id}-${side}`);
+          if (el) {
+            el.style.fill = meta.hex;
+            el.style.fillOpacity = '0.85';
+            el.classList.toggle('selected', appState.selectedMuscle === m.id);
+          }
+        });
+      });
+
+      const globalAvg = Math.round(sumRecovery / MUSCLE_GROUPS.length);
+      document.getElementById('global-recovery-badge').textContent = `${globalAvg}%`;
+      document.getElementById('global-recovery-bar').style.width = `${globalAvg}%`;
+
+      const activeGroup = MUSCLE_GROUPS.find(m => m.id === appState.selectedMuscle) || MUSCLE_GROUPS[0];
+      const activeData = fatigueData[activeGroup.id] || { recovery: 85, weeklySets: 0, lastTrained: 'Sin datos', recent: [] };
+      const activeMeta = getFatigueColorMeta(activeData.recovery);
+
+      document.getElementById('inspector-muscle-name').textContent = activeGroup.name;
+      const pctEl = document.getElementById('inspector-recovery-pct');
+      pctEl.textContent = `${activeData.recovery}%`;
+      pctEl.className = `font-mono text-2xl sm:text-3xl font-extrabold ${activeMeta.textClass}`;
+
+      const statusEl = document.getElementById('inspector-status-text');
+      statusEl.textContent = activeMeta.label;
+      statusEl.className = `text-xs font-semibold ${activeMeta.textClass}`;
+
+      const barEl = document.getElementById('inspector-recovery-bar');
+      barEl.style.width = `${activeData.recovery}%`;
+      barEl.className = `h-full transition-all duration-500 ${activeMeta.bgClass}`;
+
+      document.getElementById('inspector-time-left').textContent = activeMeta.hoursLeft;
+      document.getElementById('inspector-weekly-sets').textContent = `${activeData.weeklySets} / ${activeGroup.weeklyTarget} series`;
+      document.getElementById('inspector-last-trained').textContent = activeData.lastTrained;
+
+      const recentContainer = document.getElementById('inspector-recent-exercises');
+      if (activeData.recent && activeData.recent.length > 0) {
+        recentContainer.innerHTML = activeData.recent.map(item => `
+          <div class="flex items-center justify-between bg-bgMain px-3.5 py-2.5 rounded-xl border border-borderSubtle text-xs">
+            <span class="text-slate-200 font-medium">${item}</span>
+            <span class="text-[11px] text-slate-400">Registrado</span>
+          </div>
+        `).join('');
+      } else {
+        recentContainer.innerHTML = `<p class="text-xs text-slate-500 italic">No hay estímulos recientes registrados para este grupo.</p>`;
+      }
+
+      const listGrid = document.getElementById('muscle-list-grid');
+      listGrid.innerHTML = MUSCLE_GROUPS.map(m => {
+        const d = fatigueData[m.id] || { recovery: 90, weeklySets: 0 };
+        const meta = getFatigueColorMeta(d.recovery);
+        const isSelected = appState.selectedMuscle === m.id;
+        return `
+          <button onclick="selectMuscle('${m.id}')" class="text-left p-3 rounded-xl border transition-all flex items-center justify-between ${isSelected ? 'bg-bgHover border-accentBlue' : 'bg-bgMain border-borderSubtle hover:border-slate-600'}">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full ${meta.bgClass}"></span>
+              <div>
+                <p class="text-xs font-bold text-white">${m.name}</p>
+                <p class="text-[11px] text-slate-400">${d.weeklySets} series / sem</p>
+              </div>
+            </div>
+            <span class="font-mono text-xs font-extrabold ${meta.textClass}">${d.recovery}%</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // ==================== SECCIÓN 2: RUTINAS (POR DÍAS + SUPERSERIES) ====================
+    function filterRoutines(filterType) {
+      appState.routineFilter = filterType;
+      document.querySelectorAll('.routine-filter-btn').forEach(btn => {
+        const active = btn.dataset.rfilter === filterType;
+        btn.className = active
+          ? 'routine-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-accentBlue text-white transition'
+          : 'routine-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-bgCard border border-borderSubtle text-slate-300 hover:text-white transition';
+      });
+      renderRoutines();
+    }
+
+    function renderRoutines() {
+      const grid = document.getElementById('routines-grid');
+      let filtered = appState.routines;
+      if (appState.routineFilter === 'sale') filtered = filtered.filter(r => r.forSale);
+      else if (appState.routineFilter === 'private') filtered = filtered.filter(r => !r.forSale);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-bgCard border border-borderSubtle rounded-2xl p-8 text-center"><p class="text-sm text-slate-400">No hay rutinas en esta categoría todavía.</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(routine => {
+        const days = normalizeRoutineDays(routine);
+        const allExercises = days.flatMap(d => d.exercises);
+        const totalSets = allExercises.reduce((acc, item) => acc + Number(item.sets || 0), 0);
+
+        const exLines = allExercises.slice(0, 4).map(item => {
+          const ex = appState.exercises.find(e => e.id === item.exerciseId);
+          const ss = SUPERSET_PALETTE[item.superset || ''] || SUPERSET_PALETTE[''];
+          const ssBadge = ss.badge
+            ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${ss.badge}">${ss.label}</span>`
+            : `<span class="w-1.5 h-1.5 rounded-full bg-accentBlue shrink-0"></span>`;
+          return `
+            <li class="text-xs text-slate-300 flex items-center gap-2 truncate">
+              ${ssBadge}
+              <span class="truncate">${ex ? ex.name : 'Ejercicio'} (${item.sets}x${item.reps})</span>
+            </li>
+          `;
+        });
+
+        return `
+          <div class="bg-bgCard border border-borderSubtle rounded-2xl p-5 flex flex-col justify-between hover:border-slate-600 transition">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-blue-500/15 text-accentBlue border border-blue-500/30">${routine.level}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-bgMain text-slate-300 border border-borderSubtle">${routine.duration}</span>
+                </div>
+                ${routine.forSale
+                  ? `<span class="font-mono text-sm font-extrabold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5 rounded-lg">$${routine.price} USD</span>`
+                  : `<span class="text-[11px] font-semibold text-slate-400 bg-bgMain px-2 py-0.5 rounded-lg">Privada</span>`
+                }
+              </div>
+
+              <h3 class="text-base sm:text-lg font-extrabold text-white mb-1">${routine.name}</h3>
+              <p class="text-xs text-slate-400 line-clamp-2 mb-4">${routine.description}</p>
+
+              <div class="flex items-center gap-4 text-[11px] text-slate-300 bg-bgMain px-3 py-2 rounded-xl border border-borderSubtle mb-4">
+                <span class="flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5 text-accentBlue"></i> ${days.length} ${days.length === 1 ? 'día' : 'días'}</span>
+                <span class="flex items-center gap-1"><i data-lucide="layers" class="w-3.5 h-3.5 text-accentBlue"></i> ${totalSets} series</span>
+              </div>
+
+              <ul class="space-y-1.5 mb-5">
+                ${exLines.join('')}
+                ${allExercises.length > 4 ? `<li class="text-[11px] text-slate-500 pl-3.5">+ ${allExercises.length - 4} ejercicios más...</li>` : ''}
+              </ul>
+            </div>
+
+            <div class="pt-3 border-t border-borderSubtle flex flex-wrap items-center gap-2">
+              <button onclick="startLiveWorkout('${routine.id}')" class="flex-1 py-2.5 px-3 rounded-xl bg-accentBlue hover:bg-accentBlueHover text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i> Entrenar
+              </button>
+              ${routine.forSale ? `
+                <button onclick="openSalePreview('${routine.id}')" class="py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 text-xs font-bold flex items-center justify-center gap-1 transition">
+                  <i data-lucide="tag" class="w-3.5 h-3.5"></i> Vender
+                </button>
+              ` : ''}
+              ${appState.role === 'coach' && appState.authType === 'coach' ? `
+                <button onclick="deleteRoutine('${routine.id}')" class="p-2.5 rounded-xl bg-bgMain hover:bg-red-500/20 text-slate-400 hover:text-red-400 border border-borderSubtle transition" title="Eliminar rutina">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function openRoutineBuilderModal() {
+      document.getElementById('rb-name').value = '';
+      document.getElementById('rb-desc').value = '';
+      document.getElementById('rb-price').value = '29';
+      document.getElementById('rb-for-sale').checked = true;
+      toggleSalePriceField();
+
+      rbDraftDays = [
+        {
+          id: 'day-1',
+          name: 'Día 1',
+          exercises: [
+            { exerciseId: 'ex-1', sets: 4, reps: '8-10', weight: 60, rest: 90, superset: 'SS1' },
+            { exerciseId: 'ex-2', sets: 3, reps: '12-15', weight: 20, rest: 75, superset: 'SS1' }
+          ]
+        },
+        {
+          id: 'day-2',
+          name: 'Día 2',
+          exercises: [
+            { exerciseId: 'ex-9', sets: 4, reps: '8-10', weight: 80, rest: 120, superset: '' }
+          ]
+        }
+      ];
+      rbActiveDayIndex = 0;
+      renderBuilderDaysUI();
+      openModal('modal-routine-builder');
+    }
+
+    function renderBuilderDaysUI() {
+      const bar = document.getElementById('rb-days-bar');
+      if (bar) {
+        bar.innerHTML = rbDraftDays.map((day, idx) => `
+          <button type="button" onclick="switchBuilderDay(${idx})"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${idx === rbActiveDayIndex ? 'bg-accentBlue text-white border-accentBlue' : 'bg-bgMain text-slate-300 border-borderSubtle hover:text-white'}">
+            ${day.name}
+          </button>
+        `).join('') + `
+          <button type="button" onclick="addBuilderDay()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-bgMain border border-dashed border-slate-500 text-accentBlue hover:border-accentBlue">
+            + Día
+          </button>
+        `;
+      }
+
+      const container = document.getElementById('rb-exercises-list');
+      const currentDay = rbDraftDays[rbActiveDayIndex] || { exercises: [] };
+      container.innerHTML = '';
+
+      currentDay.exercises.forEach((item, exIdx) => {
+        const ss = SUPERSET_PALETTE[item.superset || ''] || SUPERSET_PALETTE[''];
+        const optionsHtml = appState.exercises
+          .map(ex => `<option value="${ex.id}" ${ex.id === item.exerciseId ? 'selected' : ''}>${ex.name}</option>`)
+          .join('');
+
+        const row = document.createElement('div');
+        row.className = `rb-exercise-row bg-bgMain p-3 rounded-xl border-l-4 border ${ss.border} grid grid-cols-12 gap-2 items-center`;
+        row.innerHTML = `
+          <div class="col-span-6 sm:col-span-4">
+            <select onchange="updateBuilderExercise(${exIdx}, 'exerciseId', this.value)" class="w-full bg-bgCard border border-borderSubtle rounded-lg px-2 py-2 text-xs text-white focus:outline-none">${optionsHtml}</select>
+          </div>
+          <div class="col-span-6 sm:col-span-2">
+            <select onchange="updateBuilderExercise(${exIdx}, 'superset', this.value); renderBuilderDaysUI();" class="w-full bg-bgCard border border-borderSubtle rounded-lg px-2 py-2 text-xs font-bold text-white focus:outline-none" title="Superserie">
+              <option value="" ${!item.superset ? 'selected' : ''}>Normal</option>
+              <option value="SS1" ${item.superset === 'SS1' ? 'selected' : ''}>SS.1</option>
+              <option value="SS2" ${item.superset === 'SS2' ? 'selected' : ''}>SS.2</option>
+              <option value="SS3" ${item.superset === 'SS3' ? 'selected' : ''}>SS.3</option>
+              <option value="SS4" ${item.superset === 'SS4' ? 'selected' : ''}>SS.4</option>
+            </select>
+          </div>
+          <div class="col-span-3 sm:col-span-1">
+            <input type="number" value="${item.sets}" min="1" max="10" onchange="updateBuilderExercise(${exIdx}, 'sets', Number(this.value)||3)" class="w-full bg-bgCard border border-borderSubtle rounded-lg px-1.5 py-2 text-xs font-mono text-center text-white" title="Series" />
+          </div>
+          <div class="col-span-3 sm:col-span-2">
+            <input type="text" value="${item.reps}" onchange="updateBuilderExercise(${exIdx}, 'reps', this.value)" class="w-full bg-bgCard border border-borderSubtle rounded-lg px-1.5 py-2 text-xs font-mono text-center text-white" title="Reps" />
+          </div>
+          <div class="col-span-4 sm:col-span-2">
+            <input type="number" value="${item.rest || 90}" min="10" step="5" onchange="updateBuilderExercise(${exIdx}, 'rest', Number(this.value)||90)" class="w-full bg-bgCard border border-borderSubtle rounded-lg px-1.5 py-2 text-xs font-mono text-center text-white" title="Descanso (seg)" />
+          </div>
+          <div class="col-span-2 sm:col-span-1 flex justify-end">
+            <button type="button" onclick="removeBuilderExercise(${exIdx})" class="p-1.5 rounded-lg text-slate-400 hover:text-red-400">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+
+      lucide.createIcons();
+    }
+
+    function addBuilderDay() {
+      const nextNum = rbDraftDays.length + 1;
+      rbDraftDays.push({ id: `day-${nextNum}`, name: `Día ${nextNum}`, exercises: [] });
+      rbActiveDayIndex = rbDraftDays.length - 1;
+      renderBuilderDaysUI();
+    }
+
+    function switchBuilderDay(idx) {
+      rbActiveDayIndex = idx;
+      renderBuilderDaysUI();
+    }
+
+    function toggleSalePriceField() {
+      const checked = document.getElementById('rb-for-sale').checked;
+      document.getElementById('rb-price-container').classList.toggle('hidden', !checked);
+    }
+
+    function addBuilderExerciseRow(defaultExId = 'ex-1', sets = 3, reps = '10-12', weight = 20, rest = 90) {
+      if (!rbDraftDays[rbActiveDayIndex]) addBuilderDay();
+      rbDraftDays[rbActiveDayIndex].exercises.push({
+        exerciseId: defaultExId,
+        sets,
+        reps,
+        weight,
+        rest,
+        superset: ''
+      });
+      renderBuilderDaysUI();
+    }
+
+    function updateBuilderExercise(exIdx, field, value) {
+      const day = rbDraftDays[rbActiveDayIndex];
+      if (day && day.exercises[exIdx]) {
+        day.exercises[exIdx][field] = value;
+      }
+    }
+
+    function removeBuilderExercise(exIdx) {
+      const day = rbDraftDays[rbActiveDayIndex];
+      if (day) {
+        day.exercises.splice(exIdx, 1);
+        renderBuilderDaysUI();
+      }
+    }
+
+    function saveRoutine(e) {
+      e.preventDefault();
+      const hasAnyExercise = rbDraftDays.some(d => Array.isArray(d.exercises) && d.exercises.length > 0);
+      if (!hasAnyExercise) {
+        showToast('Agrega al menos un ejercicio en algún día', 'warning');
+        return;
+      }
+
+      const flattenedExercises = rbDraftDays.flatMap(d => d.exercises);
+      appState.routines.unshift({
+        id: 'rut-' + Date.now(),
+        name: document.getElementById('rb-name').value.trim(),
+        level: document.getElementById('rb-level').value,
+        duration: document.getElementById('rb-duration').value.trim() || '8 Semanas',
+        daysPerWeek: document.getElementById('rb-days').value.trim() || `${rbDraftDays.length} días / sem`,
+        description: document.getElementById('rb-desc').value.trim(),
+        forSale: document.getElementById('rb-for-sale').checked,
+        price: Number(document.getElementById('rb-price').value) || 29,
+        days: JSON.parse(JSON.stringify(rbDraftDays)),
+        exercises: flattenedExercises
+      });
+      saveState();
+      renderRoutines();
+      closeModal('modal-routine-builder');
+      showToast('Rutina por días y superseries guardada exitosamente', 'success');
+    }
+
+    function deleteRoutine(routineId) {
+      appState.routines = appState.routines.filter(r => r.id !== routineId);
+      saveState();
+      renderRoutines();
+      showToast('Rutina eliminada', 'info');
+    }
+
+    function openSalePreview(routineId) {
+      const routine = appState.routines.find(r => r.id === routineId);
+      if (!routine) return;
+      appState.previewSaleRoutineId = routineId;
+      const days = normalizeRoutineDays(routine);
+      document.getElementById('sale-modal-title').textContent = routine.name;
+      document.getElementById('sale-modal-desc').textContent = routine.description;
+      document.getElementById('sale-modal-price').textContent = `$${routine.price} USD`;
+      document.getElementById('sale-modal-level').textContent = `Nivel: ${routine.level}`;
+      document.getElementById('sale-modal-duration').textContent = `Duración: ${routine.duration}`;
+      document.getElementById('sale-modal-includes').innerHTML = days.map(day =>
+        day.exercises.map(item => {
+          const ex = appState.exercises.find(e => e.id === item.exerciseId);
+          const ss = SUPERSET_PALETTE[item.superset || ''];
+          const prefix = ss && ss.badge ? `[${ss.label}] ` : '';
+          return `<li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400"></i> <span class="text-slate-300 font-semibold">${day.name}:</span> ${prefix}${ex ? ex.name : 'Ejercicio'} — ${item.sets}x${item.reps}</li>`;
+        }).join('')
+      ).join('');
+      openModal('modal-sale-preview');
+      lucide.createIcons();
+    }
+
+    function simulateStudentPurchase() {
+      const routine = appState.routines.find(r => r.id === appState.previewSaleRoutineId);
+      closeModal('modal-sale-preview');
+      showToast(`¡Venta simulada! Plan "${routine ? routine.name : ''}" activado para alumno.`, 'success');
+    }
+
+    function copySaleLink() {
+      const dummyUrl = `${APP_PUBLIC_URL}#plan=${appState.previewSaleRoutineId || 'pro'}`;
+      const tempInput = document.createElement('input');
+      tempInput.value = dummyUrl;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast('Enlace de pago copiado al portapapeles', 'info');
+    }
+
+    // ==================== SECCIÓN 3: EJERCICIOS ====================
+    function getExerciseSvgIllustration(svgType) {
+      const illustrations = {
+        bench: `<svg viewBox="0 0 200 110" class="w-full h-full"><rect x="35" y="72" width="130" height="8" rx="4" fill="#334155"/><rect x="50" y="80" width="8" height="20" fill="#1E293B"/><rect x="142" y="80" width="8" height="20" fill="#1E293B"/><circle cx="52" cy="58" r="9" fill="#3B82F6"/><path d="M62 64 L125 64 L145 88" stroke="#64748B" stroke-width="8" stroke-linecap="round" fill="none"/><ellipse cx="82" cy="61" rx="13" ry="6" fill="#EF4444"/><path d="M82 60 L82 28" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"/><line x1="45" y1="28" x2="119" y2="28" stroke="#E2E8F0" stroke-width="3"/><rect x="40" y="18" width="6" height="20" rx="2" fill="#3B82F6"/><rect x="118" y="18" width="6" height="20" rx="2" fill="#3B82F6"/></svg>`,
+        squat: `<svg viewBox="0 0 200 110" class="w-full h-full"><line x1="30" y1="98" x2="170" y2="98" stroke="#334155" stroke-width="3"/><circle cx="100" cy="24" r="9" fill="#3B82F6"/><path d="M100 34 L94 62 L116 76 L104 96" stroke="#64748B" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M94 62 L116 76" stroke="#EF4444" stroke-width="9" stroke-linecap="round"/><line x1="65" y1="36" x2="135" y2="36" stroke="#E2E8F0" stroke-width="3"/><rect x="60" y="26" width="6" height="20" rx="2" fill="#3B82F6"/><rect x="134" y="26" width="6" height="20" rx="2" fill="#3B82F6"/></svg>`,
+        pull: `<svg viewBox="0 0 200 110" class="w-full h-full"><line x1="40" y1="16" x2="160" y2="16" stroke="#E2E8F0" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="36" r="8" fill="#3B82F6"/><path d="M100 45 L100 78 L95 100" stroke="#64748B" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M92 48 L108 48 L103 68 L97 68 Z" fill="#EF4444"/><path d="M92 48 L75 18 M108 48 L125 18" stroke="#94A3B8" stroke-width="5" stroke-linecap="round"/></svg>`,
+        row: `<svg viewBox="0 0 200 110" class="w-full h-full"><line x1="30" y1="98" x2="170" y2="98" stroke="#334155" stroke-width="3"/><circle cx="132" cy="42" r="8" fill="#3B82F6"/><path d="M72 96 L84 62 L124 46" stroke="#64748B" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M92 58 L118 48" stroke="#EF4444" stroke-width="9" stroke-linecap="round"/><path d="M116 50 L116 82" stroke="#94A3B8" stroke-width="5" stroke-linecap="round"/><circle cx="116" cy="86" r="10" fill="#3B82F6"/></svg>`,
+        press: `<svg viewBox="0 0 200 110" class="w-full h-full"><line x1="40" y1="100" x2="160" y2="100" stroke="#334155" stroke-width="3"/><circle cx="100" cy="40" r="8" fill="#3B82F6"/><path d="M100 49 L100 78 L94 98 M100 78 L106 98" stroke="#64748B" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="88" cy="52" r="6" fill="#EF4444"/><circle cx="112" cy="52" r="6" fill="#EF4444"/><path d="M88 52 L88 20 M112 52 L112 20" stroke="#94A3B8" stroke-width="5" stroke-linecap="round"/><line x1="65" y1="20" x2="135" y2="20" stroke="#E2E8F0" stroke-width="3"/></svg>`,
+        curl: `<svg viewBox="0 0 200 110" class="w-full h-full"><circle cx="95" cy="30" r="9" fill="#3B82F6"/><path d="M95 40 L95 92" stroke="#64748B" stroke-width="10" stroke-linecap="round"/><path d="M95 45 L95 66 L118 52" stroke="#94A3B8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><ellipse cx="105" cy="59" rx="7" ry="4" transform="rotate(-30 105 59)" fill="#EF4444"/><circle cx="121" cy="50" r="6" fill="#3B82F6"/></svg>`
+      };
+      return illustrations[svgType] || illustrations.bench;
+    }
+
+    function renderExercises() {
+      const query = (document.getElementById('exercise-search-input').value || '').toLowerCase();
+      const muscleFilter = document.getElementById('exercise-muscle-filter').value;
+      const grid = document.getElementById('exercises-grid');
+
+      const filtered = appState.exercises.filter(ex => {
+        const matchesQuery = ex.name.toLowerCase().includes(query) || ex.secondary.toLowerCase().includes(query);
+        const matchesMuscle = muscleFilter === 'all' || ex.muscle === muscleFilter;
+        return matchesQuery && matchesMuscle;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-bgCard border border-borderSubtle rounded-2xl p-8 text-center text-sm text-slate-400">No se encontraron ejercicios con ese filtro.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(ex => {
+        const muscleObj = MUSCLE_GROUPS.find(m => m.id === ex.muscle);
+        return `
+          <div onclick="openExerciseDetail('${ex.id}')" class="bg-bgCard border border-borderSubtle hover:border-accentBlue rounded-2xl p-4 cursor-pointer transition-all flex flex-col justify-between group">
+            <div>
+              <div class="w-full h-32 bg-bgMain rounded-xl border border-borderSubtle mb-3 p-2 flex items-center justify-center overflow-hidden group-hover:bg-bgHover/50 transition">
+                ${getExerciseSvgIllustration(ex.svgType)}
+              </div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-blue-500/15 text-accentBlue">${muscleObj ? muscleObj.name : ex.muscle}</span>
+                <span class="text-[11px] text-slate-400">${ex.level}</span>
+              </div>
+              <h3 class="text-sm font-bold text-white group-hover:text-accentBlue transition line-clamp-1">${ex.name}</h3>
+              <p class="text-[11px] text-slate-400 mt-1 line-clamp-1">Sec: ${ex.secondary}</p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-borderSubtle flex items-center justify-between text-[11px] font-semibold text-accentBlue">
+              <span>Ver técnica y ejecución</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function openExerciseDetail(exId) {
+      const ex = appState.exercises.find(e => e.id === exId);
+      if (!ex) return;
+      const muscleObj = MUSCLE_GROUPS.find(m => m.id === ex.muscle);
+      document.getElementById('ex-modal-muscle-badge').textContent = muscleObj ? muscleObj.name : ex.muscle;
+      document.getElementById('ex-modal-title').textContent = ex.name;
+      document.getElementById('ex-modal-svg-container').innerHTML = getExerciseSvgIllustration(ex.svgType);
+      document.getElementById('ex-modal-secondary').textContent = ex.secondary || 'Ninguno directo';
+      document.getElementById('ex-modal-level').textContent = ex.level;
+      document.getElementById('ex-modal-tip').textContent = ex.tip || 'Mantén una técnica limpia y controlada en todo el rango de movimiento.';
+      document.getElementById('ex-modal-steps').innerHTML = ex.steps.map(s => `<li>${s}</li>`).join('');
+      openModal('modal-exercise-detail');
+    }
+
+    function openNewExerciseModal() {
+      document.getElementById('new-ex-name').value = '';
+      document.getElementById('new-ex-secondary').value = '';
+      document.getElementById('new-ex-steps').value = '';
+      document.getElementById('new-ex-tip').value = '';
+      openModal('modal-new-exercise');
+    }
+
+    function saveCustomExercise(e) {
+      e.preventDefault();
+      const muscle = document.getElementById('new-ex-muscle').value;
+      const svgMap = { pecho: 'bench', espalda: 'pull', hombros: 'press', biceps: 'curl', triceps: 'curl', abdomen: 'pull', cuadriceps: 'squat', isquiotibiales: 'row', gluteos: 'squat', pantorrillas: 'squat' };
+      const rawSteps = document.getElementById('new-ex-steps').value.trim();
+      const stepsArr = rawSteps.split('.').map(s => s.trim()).filter(Boolean);
+      appState.exercises.unshift({
+        id: 'ex-' + Date.now(),
+        name: document.getElementById('new-ex-name').value.trim(),
+        muscle,
+        secondary: document.getElementById('new-ex-secondary').value.trim() || 'Estabilizadores',
+        level: document.getElementById('new-ex-level').value,
+        svgType: svgMap[muscle] || 'bench',
+        steps: stepsArr.length ? stepsArr : [rawSteps],
+        tip: document.getElementById('new-ex-tip').value.trim() || 'Controla la fase excéntrica de cada repetición.'
+      });
+      saveState();
+      renderExercises();
+      closeModal('modal-new-exercise');
+      showToast('Ejercicio agregado a tu biblioteca', 'success');
+    }
+
+    // ==================== SECCIÓN 4: ALUMNOS Y WHATSAPP ====================
+    function buildWhatsAppInviteMessage(client) {
+      const firstName = (client.name || 'Alumno').trim().split(' ')[0];
+      const personalUrl = `${APP_PUBLIC_URL}#c=${client.id}`;
+      return (
+        `¡Hola ${firstName}! Tu rutina de ${COACH_DISPLAY_NAME} está acá: ${personalUrl} (PIN: ${client.pin})\n\n` +
+        `📲 Tip: abrila en Chrome (o Safari en iPhone) y agregala a tu pantalla de inicio: ⋮ → "Agregar a la pantalla de inicio".`
+      );
+    }
+
+    function sendClientWhatsApp(clientId) {
+      const client = appState.clients.find(c => c.id === clientId);
+      if (!client) return;
+      const cleanPhone = String(client.phone || '').replace(/\D/g, '');
+      const text = encodeURIComponent(buildWhatsAppInviteMessage(client));
+      const waUrl = cleanPhone
+        ? `https://wa.me/${cleanPhone}?text=${text}`
+        : `https://wa.me/?text=${text}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    function copyClientWhatsAppText(clientId) {
+      const client = appState.clients.find(c => c.id === clientId);
+      if (!client) return;
+      const msg = buildWhatsAppInviteMessage(client);
+      navigator.clipboard?.writeText(msg).catch(() => {});
+      showToast(`Mensaje para ${client.name.split(' ')[0]} copiado`, 'info');
+    }
+
+    function renderClientsAndHistory() {
+      const clientsContainer = document.getElementById('coach-clients-container');
+      clientsContainer.innerHTML = appState.clients.map(client => {
+        const assignedRoutine = appState.routines.find(r => r.id === client.routineId);
+        const fatigueMeta = getFatigueColorMeta(client.fatigueScore);
+
+        return `
+          <div class="bg-bgCard border border-borderSubtle rounded-2xl p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-3 mb-4">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-full bg-gradient-to-br from-blue-500/30 to-indigo-500/30 border border-blue-500/40 flex items-center justify-center font-extrabold text-sm text-white">
+                    ${client.initials}
+                  </div>
+                  <div>
+                    <h3 class="text-base font-bold text-white">${client.name}</h3>
+                    <p class="text-xs text-slate-400">${client.goal}</p>
+                    <p class="text-[11px] font-mono text-slate-400 mt-0.5">Tel: ${client.phone || 'Sin número'} • PIN: <span class="text-emerald-400 font-bold">${client.pin}</span></p>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-bgMain border border-borderSubtle ${fatigueMeta.textClass}">
+                  Recup. ${client.fatigueScore}%
+                </span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5 mb-3">
+                <div class="bg-bgMain p-2.5 rounded-xl border border-borderSubtle">
+                  <p class="text-[11px] text-slate-400">Adherencia</p>
+                  <p class="font-mono text-sm font-bold text-emerald-400">${client.adherence}%</p>
+                </div>
+                <div class="bg-bgMain p-2.5 rounded-xl border border-borderSubtle">
+                  <p class="text-[11px] text-slate-400">Última Sesión</p>
+                  <p class="text-xs font-semibold text-white mt-0.5">${client.lastSession}</p>
+                </div>
+              </div>
+
+              <div class="bg-bgMain/70 p-3 rounded-xl border border-borderSubtle mb-3">
+                <p class="text-[11px] text-slate-400">Plan Asignado:</p>
+                <p class="text-xs font-bold text-accentBlue mt-0.5">${assignedRoutine ? assignedRoutine.name : 'Sin rutina asignada'}</p>
+              </div>
+
+              <p class="text-xs text-slate-300 italic mb-4">"${client.notes}"</p>
+            </div>
+
+            <div class="space-y-2 pt-3 border-t border-borderSubtle">
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="inspectClientFatigue('${client.id}')" class="flex-1 py-2 px-3 rounded-xl bg-bgMain hover:bg-bgHover border border-borderSubtle text-xs font-semibold text-white flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="activity" class="w-3.5 h-3.5 text-accentBlue"></i> Ver Fatiga
+                </button>
+                <button onclick="openAssignRoutineModal('${client.id}')" class="flex-1 py-2 px-3 rounded-xl bg-accentBlue/15 hover:bg-accentBlue/25 border border-accentBlue/30 text-xs font-bold text-accentBlue flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="send" class="w-3.5 h-3.5"></i> Asignar Rutina
+                </button>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="sendClientWhatsApp('${client.id}')" class="flex-1 py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Enviar por WhatsApp
+                </button>
+                <button onclick="copyClientWhatsAppText('${client.id}')" class="py-2 px-3 rounded-xl bg-bgMain hover:bg-bgHover border border-borderSubtle text-xs font-semibold text-slate-200 transition" title="Copiar mensaje">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('workout-history-count').textContent = `${appState.history.length} sesiones`;
+      const historyList = document.getElementById('workout-history-list');
+
+      if (appState.history.length === 0) {
+        historyList.innerHTML = `<p class="text-xs text-slate-400">Aún no hay entrenamientos finalizados.</p>`;
+      } else {
+        historyList.innerHTML = appState.history.map(item => `
+          <div class="bg-bgMain border border-borderSubtle rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <h4 class="text-sm font-bold text-white">${item.routineName}</h4>
+                <span class="text-[11px] text-slate-400">• ${item.date}</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5 mt-1.5 pl-4">
+                ${(item.musclesWorked || []).map(m => `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-bgCard text-slate-300 border border-borderSubtle">${m}</span>`).join('')}
+              </div>
+            </div>
+            <div class="flex items-center gap-4 pl-4 sm:pl-0 text-xs font-mono">
+              <span class="text-slate-300">${item.completedSets} series</span>
+              <span class="text-accentBlue font-bold">${item.totalVolume.toLocaleString()} kg</span>
+              <span class="text-slate-400">${item.duration}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      lucide.createIcons();
+    }
+
+    function inspectClientFatigue(clientId) {
+      appState.selectedProfileId = clientId;
+      renderProfileSelector();
+      renderFatigueMap();
+      navigate('fatigue');
+      showToast('Mostrando mapa muscular del alumno', 'info');
+    }
+
+    function generateRandomClientPin() {
+      const randomPin = String(Math.floor(1000 + Math.random() * 9000));
+      document.getElementById('client-pin').value = randomPin;
+    }
+
+    function openAddClientModal() {
+      document.getElementById('client-name').value = '';
+      document.getElementById('client-phone').value = '';
+      generateRandomClientPin();
+      document.getElementById('client-goal').value = '';
+      document.getElementById('client-notes').value = '';
+
+      const select = document.getElementById('client-routine-select');
+      select.innerHTML = appState.routines.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+
+      openModal('modal-add-client');
+    }
+
+    function saveNewClient(e) {
+      e.preventDefault();
+      const name = document.getElementById('client-name').value.trim();
+      const phone = document.getElementById('client-phone').value.trim();
+      const pin = document.getElementById('client-pin').value.trim();
+
+      if (!/^\d{4}$/.test(pin)) {
+        showToast('Ingresá un PIN de 4 números para el alumno', 'warning');
+        return;
+      }
+
+      const parts = name.split(' ');
+      const initials = (parts[0][0] + (parts[1] ? parts[1][0] : '')).toUpperCase();
+
+      const newClient = {
+        id: 'cli-' + Date.now(),
+        name,
+        initials,
+        phone,
+        pin,
+        goal: document.getElementById('client-goal').value.trim(),
+        routineId: document.getElementById('client-routine-select').value,
+        adherence: 100,
+        lastSession: 'Recién inscrito',
+        fatigueScore: 95,
+        notes: document.getElementById('client-notes').value.trim() || 'Sin observaciones.',
+        fatigue: JSON.parse(JSON.stringify(DEFAULT_FATIGUE_SELF))
+      };
+
+      appState.clients.unshift(newClient);
+      saveState();
+      renderProfileSelector();
+      renderClientsAndHistory();
+      closeModal('modal-add-client');
+      showToast(`Alumno ${name} guardado (PIN: ${pin})`, 'success');
+    }
+
+    function openAssignRoutineModal(clientId) {
+      const client = appState.clients.find(c => c.id === clientId);
+      if (!client) return;
+      appState.assignTargetClientId = clientId;
+      document.getElementById('assign-client-label').textContent = `Alumno: ${client.name}`;
+      document.getElementById('assign-routine-dropdown').innerHTML = appState.routines.map(r =>
+        `<option value="${r.id}" ${r.id === client.routineId ? 'selected' : ''}>${r.name}</option>`
+      ).join('');
+      openModal('modal-assign-routine');
+    }
+
+    function confirmAssignRoutine() {
+      const client = appState.clients.find(c => c.id === appState.assignTargetClientId);
+      if (client) {
+        client.routineId = document.getElementById('assign-routine-dropdown').value;
+        saveState();
+        renderClientsAndHistory();
+        showToast(`Rutina asignada a ${client.name}`, 'success');
+      }
+      closeModal('modal-assign-routine');
+    }
+
+    // ==================== ENTRENAMIENTO EN VIVO ====================
+    function startQuickWorkoutFromSelector() {
+      if (appState.routines.length > 0) startLiveWorkout(appState.routines[0].id);
+      else showToast('Crea una rutina primero para iniciar el entrenamiento', 'warning');
+    }
+
+    function startLiveWorkout(routineId) {
+      const routine = appState.routines.find(r => r.id === routineId);
+      if (!routine) return;
+
+      const days = normalizeRoutineDays(routine);
+      const allExercises = days.flatMap(d => d.exercises);
+
+      appState.activeWorkout = {
+        routineId: routine.id,
+        routineName: routine.name,
+        exercises: allExercises.map(item => {
+          const exInfo = appState.exercises.find(e => e.id === item.exerciseId) || { name: 'Ejercicio', muscle: 'pecho' };
+          const setsArray = [];
+          for (let i = 1; i <= item.sets; i++) {
+            setsArray.push({ setNumber: i, weight: item.weight || 20, reps: parseInt(item.reps) || 10, completed: false });
+          }
+          return {
+            exerciseId: item.exerciseId,
+            name: exInfo.name,
+            muscle: exInfo.muscle,
+            rest: item.rest || 90,
+            superset: item.superset || '',
+            sets: setsArray
+          };
+        })
+      };
+
+      appState.liveSeconds = 0;
+      clearInterval(appState.liveInterval);
+      appState.liveInterval = setInterval(() => {
+        appState.liveSeconds++;
+        const formatted = formatTime(appState.liveSeconds);
+        document.getElementById('live-elapsed-timer').textContent = formatted;
+        document.getElementById('sidebar-workout-timer').textContent = formatted;
+      }, 1000);
+
+      document.getElementById('live-workout-title').textContent = routine.name;
+      document.getElementById('sidebar-workout-name').textContent = routine.name;
+      document.getElementById('sidebar-active-workout-banner').classList.remove('hidden');
+
+      renderLiveWorkoutExercises();
+      openLiveWorkoutModal();
+    }
+
+    function openLiveWorkoutModal() {
+      document.getElementById('modal-live-workout').classList.remove('hidden');
+    }
+
+    function minimizeLiveWorkout() {
+      document.getElementById('modal-live-workout').classList.add('hidden');
+      showToast('Entrenamiento minimizado en segundo plano', 'info');
+    }
+
+    function renderLiveWorkoutExercises() {
+      if (!appState.activeWorkout) return;
+      const container = document.getElementById('live-exercises-container');
+
+      let totalVol = 0;
+      appState.activeWorkout.exercises.forEach(ex => {
+        ex.sets.forEach(s => { if (s.completed) totalVol += (Number(s.weight) * Number(s.reps)); });
+      });
+      document.getElementById('live-volume-counter').textContent = `${totalVol.toLocaleString()} kg vol.`;
+
+      container.innerHTML = appState.activeWorkout.exercises.map((ex, exIdx) => {
+        const muscleObj = MUSCLE_GROUPS.find(m => m.id === ex.muscle);
+        const ss = SUPERSET_PALETTE[ex.superset || ''] || SUPERSET_PALETTE[''];
+        const ssBadge = ss.badge
+          ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold ${ss.badge}">${ss.label}</span>`
+          : '';
+        return `
+          <div class="bg-bgCard border-l-4 border ${ss.border} rounded-2xl p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] font-bold uppercase text-accentBlue">${muscleObj ? muscleObj.name : ex.muscle}</span>
+                  ${ssBadge}
+                </div>
+                <h4 class="text-base font-extrabold text-white mt-0.5">${ex.name}</h4>
+              </div>
+              <button onclick="openExerciseDetail('${ex.exerciseId}')" class="p-2 rounded-lg bg-bgMain text-slate-400 hover:text-white" title="Ver guía técnica">
+                <i data-lucide="help-circle" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div class="grid grid-cols-12 gap-2 text-[11px] font-bold text-slate-400 uppercase px-2 mb-2 text-center">
+              <div class="col-span-2">Serie</div>
+              <div class="col-span-4">Peso (kg)</div>
+              <div class="col-span-4">Reps</div>
+              <div class="col-span-2">Listo</div>
+            </div>
+            <div class="space-y-2">
+              ${ex.sets.map((s, sIdx) => `
+                <div class="grid grid-cols-12 gap-2 items-center px-2 py-1.5 rounded-xl transition ${s.completed ? 'bg-emerald-500/15 border border-emerald-500/30' : 'bg-bgMain border border-borderSubtle'}">
+                  <div class="col-span-2 text-center font-mono text-xs font-bold ${s.completed ? 'text-emerald-400' : 'text-slate-300'}">${s.setNumber}</div>
+                  <div class="col-span-4"><input type="number" value="${s.weight}" onchange="updateLiveSet(${exIdx}, ${sIdx}, 'weight', this.value)" class="w-full bg-bgCard border border-borderSubtle rounded-lg py-1.5 text-center font-mono text-sm font-bold text-white focus:outline-none focus:border-accentBlue" /></div>
+                  <div class="col-span-4"><input type="number" value="${s.reps}" onchange="updateLiveSet(${exIdx}, ${sIdx}, 'reps', this.value)" class="w-full bg-bgCard border border-borderSubtle rounded-lg py-1.5 text-center font-mono text-sm font-bold text-white focus:outline-none focus:border-accentBlue" /></div>
+                  <div class="col-span-2 flex justify-center">
+                    <button onclick="toggleLiveSetComplete(${exIdx}, ${sIdx})" class="w-8 h-8 rounded-lg flex items-center justify-center transition ${s.completed ? 'bg-emerald-500 text-slate-950' : 'bg-bgCard border border-borderSubtle text-slate-400 hover:text-white'}">
+                      <i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <button onclick="addLiveSet(${exIdx})" class="mt-3 w-full py-2 rounded-xl bg-bgMain hover:bg-bgHover border border-borderSubtle text-xs font-semibold text-slate-300 transition">+ Añadir Serie</button>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function updateLiveSet(exIdx, sIdx, field, value) {
+      if (!appState.activeWorkout) return;
+      appState.activeWorkout.exercises[exIdx].sets[sIdx][field] = Number(value) || 0;
+      renderLiveWorkoutExercises();
+    }
+
+    function toggleLiveSetComplete(exIdx, sIdx) {
+      if (!appState.activeWorkout) return;
+      const ex = appState.activeWorkout.exercises[exIdx];
+      const setObj = ex.sets[sIdx];
+      setObj.completed = !setObj.completed;
+
+      if (setObj.completed) {
+        const ss = SUPERSET_PALETTE[ex.superset || ''];
+        const label = ss && ss.badge ? `${ss.label} · ${ex.name}` : ex.name;
+        resetRestTimer(Number(ex.rest) || 90);
+        startRestTimer();
+        showFloatingRestTimer(label);
+      }
+      renderLiveWorkoutExercises();
+    }
+
+    function showFloatingRestTimer(label = 'Descanso') {
+      const box = document.getElementById('floating-rest-timer-btn');
+      const labelEl = document.getElementById('floating-rest-label');
+      if (!box) return;
+      if (labelEl) labelEl.textContent = label;
+      box.classList.remove('hidden');
+      syncFloatingRestTimer();
+    }
+
+    function hideFloatingRestTimer() {
+      const box = document.getElementById('floating-rest-timer-btn');
+      if (box) box.classList.add('hidden');
+    }
+
+    function syncFloatingRestTimer() {
+      const cd = document.getElementById('floating-rest-countdown');
+      const toggleBtn = document.getElementById('floating-rest-toggle');
+      if (cd) cd.textContent = formatTime(appState.restSeconds);
+      if (toggleBtn) toggleBtn.textContent = appState.restRunning ? 'Pausar' : 'Iniciar';
+    }
+
+    function addLiveSet(exIdx) {
+      if (!appState.activeWorkout) return;
+      const sets = appState.activeWorkout.exercises[exIdx].sets;
+      const lastSet = sets[sets.length - 1] || { weight: 20, reps: 10 };
+      sets.push({ setNumber: sets.length + 1, weight: lastSet.weight, reps: lastSet.reps, completed: false });
+      renderLiveWorkoutExercises();
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateRestDisplay() {
+      document.getElementById('rest-timer-display').textContent = formatTime(appState.restSeconds);
+      syncFloatingRestTimer();
+    }
+
+    function adjustRestTimer(delta) {
+      appState.restSeconds = Math.max(0, appState.restSeconds + delta);
+      updateRestDisplay();
+    }
+
+    function resetRestTimer(seconds = 90) {
+      clearInterval(appState.restInterval);
+      appState.restRunning = false;
+      appState.restSeconds = seconds;
+      document.getElementById('btn-rest-toggle').textContent = 'Iniciar';
+      updateRestDisplay();
+    }
+
+    function toggleRestTimer() {
+      if (appState.restRunning) {
+        clearInterval(appState.restInterval);
+        appState.restRunning = false;
+        document.getElementById('btn-rest-toggle').textContent = 'Reanudar';
+        syncFloatingRestTimer();
+      } else {
+        startRestTimer();
+      }
+    }
+
+    function startRestTimer() {
+      clearInterval(appState.restInterval);
+      appState.restRunning = true;
+      document.getElementById('btn-rest-toggle').textContent = 'Pausar';
+      syncFloatingRestTimer();
+      appState.restInterval = setInterval(() => {
+        if (appState.restSeconds > 0) {
+          appState.restSeconds--;
+          updateRestDisplay();
+          syncFloatingRestTimer();
+        } else {
+          clearInterval(appState.restInterval);
+          appState.restRunning = false;
+          document.getElementById('btn-rest-toggle').textContent = 'Iniciar';
+          updateRestDisplay();
+          syncFloatingRestTimer();
+          playTimerBeep();
+          showToast('¡Tiempo de descanso terminado! Siguiente serie.', 'info');
+        }
+      }, 1000);
+    }
+
+    function playTimerBeep() {
+      try {
+        if (window.Tone) {
+          const synth = new Tone.Synth().toDestination();
+          synth.triggerAttackRelease('C5', '8n');
+        }
+      } catch (e) {}
+    }
+
+    function finishLiveWorkout() {
+      if (!appState.activeWorkout) return;
+      let totalVolume = 0;
+      let completedSets = 0;
+      const musclesSet = new Set();
+
+      const targetFatigue = appState.authType === 'student' && appState.loggedInStudentId
+        ? (appState.clients.find(c => c.id === appState.loggedInStudentId)?.fatigue || appState.selfFatigue)
+        : (appState.role === 'student' && appState.clients.length > 0 ? appState.clients[0].fatigue : appState.selfFatigue);
+
+      appState.activeWorkout.exercises.forEach(ex => {
+        let exCompletedSets = 0;
+        let maxWeight = 0;
+        let lastReps = 0;
+
+        ex.sets.forEach(s => {
+          if (s.completed) {
+            completedSets++;
+            exCompletedSets++;
+            totalVolume += (Number(s.weight) * Number(s.reps));
+            if (s.weight > maxWeight) maxWeight = s.weight;
+            lastReps = s.reps;
+          }
+        });
+
+        if (exCompletedSets > 0) {
+          const mObj = MUSCLE_GROUPS.find(m => m.id === ex.muscle);
+          if (mObj) musclesSet.add(mObj.name);
+          if (targetFatigue[ex.muscle]) {
+            const fatigueDrop = exCompletedSets * 11;
+            targetFatigue[ex.muscle].recovery = Math.max(15, targetFatigue[ex.muscle].recovery - fatigueDrop);
+            targetFatigue[ex.muscle].weeklySets += exCompletedSets;
+            targetFatigue[ex.muscle].lastTrained = 'Hoy, recién finalizado';
+            targetFatigue[ex.muscle].recent.unshift(`${ex.name} (${exCompletedSets}x${lastReps} @ ${maxWeight}kg)`);
+            targetFatigue[ex.muscle].recent = targetFatigue[ex.muscle].recent.slice(0, 3);
+          }
+        }
+      });
+
+      if (completedSets === 0) {
+        showToast('Marca al menos una serie completada antes de finalizar', 'warning');
+        return;
+      }
+
+      const mins = Math.max(1, Math.round(appState.liveSeconds / 60));
+      appState.history.unshift({
+        id: 'hist-' + Date.now(),
+        date: 'Hoy',
+        routineName: appState.activeWorkout.routineName,
+        duration: `${mins} min`,
+        totalVolume,
+        completedSets,
+        musclesWorked: Array.from(musclesSet)
+      });
+
+      clearInterval(appState.liveInterval);
+      clearInterval(appState.restInterval);
+      hideFloatingRestTimer();
+      appState.activeWorkout = null;
+      document.getElementById('modal-live-workout').classList.add('hidden');
+      document.getElementById('sidebar-active-workout-banner').classList.add('hidden');
+
+      saveState();
+      refreshAllUI();
+      navigate('fatigue');
+      showToast('¡Entrenamiento guardado! Mapa de fatiga muscular actualizado.', 'success');
+    }
+
+    // ==================== MODALES E INICIALIZACIÓN ====================
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function refreshAllUI() {
+      renderProfileSelector();
+      renderFatigueMap();
+      renderRoutines();
+      renderExercises();
+      renderClientsAndHistory();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      navigate('fatigue');
+      refreshAllUI();
+      lucide.createIcons();
+      showPinScreen();
+    });
+  </script>
+
+  <!-- Botón flotante de descanso -->
+  <div id="floating-rest-timer-btn" class="hidden fixed bottom-20 md:bottom-6 right-4 z-50">
+    <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-bgCard/95 border border-amber-400/60 shadow-2xl backdrop-blur-md">
+      <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+      <span id="floating-rest-label" class="text-[11px] font-semibold text-amber-300 max-w-[130px] truncate">Descanso</span>
+      <span id="floating-rest-countdown" class="font-mono text-sm font-extrabold text-white">01:30</span>
+      <button type="button" onclick="adjustRestTimer(15);" class="px-2 py-0.5 rounded-md bg-bgMain text-[11px] font-mono text-slate-200 hover:text-white">+15s</button>
+      <button type="button" onclick="toggleRestTimer();" id="floating-rest-toggle" class="px-2 py-0.5 rounded-md bg-amber-400 text-slate-950 text-[11px] font-bold">Pausar</button>
+      <button type="button" onclick="hideFloatingRestTimer();" class="text-slate-400 hover:text-white text-xs px-1">✕</button>
+    </div>
+  </div>
+</body>
+</html>
