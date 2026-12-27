@@ -1593,12 +1593,33 @@
 
     function renderRoutines() {
       const grid = document.getElementById('routines-grid');
+      const isCoachView = (appState.authType === 'coach' && appState.role === 'coach');
+
+      // Identificar al alumno actual si está en vista alumno
+      const activeStudent = !isCoachView
+        ? (appState.authType === 'student'
+            ? appState.clients.find(c => c.id === appState.loggedInStudentId)
+            : appState.clients[0])
+        : null;
+
       let filtered = appState.routines;
-      if (appState.routineFilter === 'sale') filtered = filtered.filter(r => r.forSale);
-      else if (appState.routineFilter === 'private') filtered = filtered.filter(r => !r.forSale);
+
+      if (isCoachView) {
+        if (appState.routineFilter === 'sale') filtered = filtered.filter(r => r.forSale);
+        else if (appState.routineFilter === 'private') filtered = filtered.filter(r => !r.forSale);
+      } else {
+        const assignedId = activeStudent ? activeStudent.routineId : null;
+        filtered = appState.routines.filter(r => r.id === assignedId || r.forSale);
+
+        if (appState.routineFilter === 'sale') {
+          filtered = filtered.filter(r => r.forSale);
+        } else if (appState.routineFilter === 'private') {
+          filtered = filtered.filter(r => r.id === assignedId);
+        }
+      }
 
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full bg-bgCard border border-borderSubtle rounded-2xl p-8 text-center"><p class="text-sm text-slate-400">No hay rutinas en esta categoría todavía.</p></div>`;
+        grid.innerHTML = `<div class="col-span-full bg-bgCard border border-borderSubtle rounded-2xl p-8 text-center"><p class="text-sm text-slate-400">No hay rutinas disponibles en esta categoría todavía.</p></div>`;
         return;
       }
 
@@ -1606,6 +1627,7 @@
         const days = normalizeRoutineDays(routine);
         const allExercises = days.flatMap(d => d.exercises);
         const totalSets = allExercises.reduce((acc, item) => acc + Number(item.sets || 0), 0);
+        const isAssignedToStudent = !isCoachView && activeStudent && activeStudent.routineId === routine.id;
 
         const exLines = allExercises.slice(0, 4).map(item => {
           const ex = appState.exercises.find(e => e.id === item.exerciseId);
@@ -1621,11 +1643,22 @@
           `;
         });
 
+        const commercialButton = routine.forSale
+          ? (isCoachView
+              ? `<button onclick="openSalePreview('${routine.id}')" class="py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 text-xs font-bold flex items-center justify-center gap-1 transition">
+                   <i data-lucide="tag" class="w-3.5 h-3.5"></i> Vender
+                 </button>`
+              : `<button onclick="openSalePreview('${routine.id}')" class="py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1 transition">
+                   <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i> Comprar
+                 </button>`)
+          : '';
+
         return `
-          <div class="bg-bgCard border border-borderSubtle rounded-2xl p-5 flex flex-col justify-between hover:border-slate-600 transition">
+          <div class="bg-bgCard border ${isAssignedToStudent ? 'border-accentBlue/60' : 'border-borderSubtle'} rounded-2xl p-5 flex flex-col justify-between hover:border-slate-600 transition">
             <div>
               <div class="flex items-start justify-between gap-2 mb-3">
                 <div class="flex flex-wrap items-center gap-1.5">
+                  ${isAssignedToStudent ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-accentBlue/20 text-accentBlue border border-accentBlue/40">Tu rutina asignada</span>` : ''}
                   <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-blue-500/15 text-accentBlue border border-blue-500/30">${routine.level}</span>
                   <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-bgMain text-slate-300 border border-borderSubtle">${routine.duration}</span>
                 </div>
@@ -1653,12 +1686,8 @@
               <button onclick="startLiveWorkout('${routine.id}')" class="flex-1 py-2.5 px-3 rounded-xl bg-accentBlue hover:bg-accentBlueHover text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
                 <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i> Entrenar
               </button>
-              ${routine.forSale ? `
-                <button onclick="openSalePreview('${routine.id}')" class="py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 text-xs font-bold flex items-center justify-center gap-1 transition">
-                  <i data-lucide="tag" class="w-3.5 h-3.5"></i> Vender
-                </button>
-              ` : ''}
-              ${appState.role === 'coach' && appState.authType === 'coach' ? `
+              ${commercialButton}
+              ${isCoachView ? `
                 <button onclick="deleteRoutine('${routine.id}')" class="p-2.5 rounded-xl bg-bgMain hover:bg-red-500/20 text-slate-400 hover:text-red-400 border border-borderSubtle transition" title="Eliminar rutina">
                   <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                 </button>
