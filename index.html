@@ -1148,6 +1148,7 @@
       clients: [],
       selfFatigue: {},
       history: [],
+      purchaseRequests: [],
       activeWorkout: null,
       liveSeconds: 0,
       liveInterval: null,
@@ -1200,6 +1201,8 @@
           }));
           appState.selfFatigue = parsed.selfFatigue || DEFAULT_FATIGUE_SELF;
           appState.history = parsed.history || DEFAULT_HISTORY;
+          appState.history = parsed.history || DEFAULT_HISTORY;
+          appState.purchaseRequests = parsed.purchaseRequests || [];
           appState.role = parsed.role || 'coach';
         } else {
           seedDefaultState();
@@ -1216,6 +1219,7 @@
       appState.clients = JSON.parse(JSON.stringify(DEFAULT_CLIENTS));
       appState.selfFatigue = JSON.parse(JSON.stringify(DEFAULT_FATIGUE_SELF));
       appState.history = JSON.parse(JSON.stringify(DEFAULT_HISTORY));
+      appState.purchaseRequests = [];
       saveState();
     }
 
@@ -1227,7 +1231,8 @@
           routines: appState.routines,
           clients: appState.clients,
           selfFatigue: appState.selfFatigue,
-          history: appState.history
+          history: appState.history,
+          purchaseRequests: appState.purchaseRequests || []
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
         blackforjaSyncState(toSave);
@@ -2536,7 +2541,7 @@
       renderClientsAndHistory();
     }
 
-    window.addEventListener('DOMContentLoaded', async () => {
+   window.addEventListener('DOMContentLoaded', async () => {
       loadState();
 
       const cloudData = await blackforjaLoadFromSupabase();
@@ -2548,13 +2553,15 @@
         }
         appState.selfFatigue = cloudData.selfFatigue || appState.selfFatigue;
         appState.history = Array.isArray(cloudData.history) ? cloudData.history : appState.history;
+        appState.purchaseRequests = Array.isArray(cloudData.purchaseRequests) ? cloudData.purchaseRequests : appState.purchaseRequests;
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           role: appState.role,
           exercises: appState.exercises,
           routines: appState.routines,
           clients: appState.clients,
           selfFatigue: appState.selfFatigue,
-          history: appState.history
+          history: appState.history,
+          purchaseRequests: appState.purchaseRequests || []
         }));
       }
 
