@@ -42,6 +42,25 @@
       } catch (err) {
         console.error('Error de red con Supabase:', err);
       }
+      async function blackforjaLoadFromSupabase() {
+  if (!blackforjaSb) return null;
+  try {
+    const { data, error } = await blackforjaSb
+      .from('workout_logs')
+      .select('session_json')
+      .order('created_at', { ascending: false })
+      .limit(1);
+
+    if (error) {
+      console.error('Error leyendo de Supabase:', error.message);
+      return null;
+    }
+    return (data && data.length > 0) ? data[0].session_json : null;
+  } catch (err) {
+    console.error('Error de red al leer Supabase:', err);
+    return null;
+  }
+}
     }
   </script>
   <script>
@@ -2487,13 +2506,24 @@
       renderClientsAndHistory();
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      navigate('fatigue');
-      refreshAllUI();
-      lucide.createIcons();
-      showPinScreen();
-    });
+    window.addEventListener('DOMContentLoaded', async () => {
+  loadState(); // Carga rápido lo local mientras tanto
+
+  const cloudData = await blackforjaLoadFromSupabase();
+  if (cloudData) {
+    appState.exercises = cloudData.exercises || appState.exercises;
+    appState.routines = cloudData.routines || appState.routines;
+    appState.clients = cloudData.clients || appState.clients;
+    appState.selfFatigue = cloudData.selfFatigue || appState.selfFatigue;
+    appState.history = cloudData.history || appState.history;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudData));
+  }
+
+  navigate('fatigue');
+  refreshAllUI();
+  lucide.createIcons();
+  showPinScreen();
+});
   </script>
 
   <!-- Botón flotante de descanso -->
