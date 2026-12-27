@@ -1896,10 +1896,43 @@
       lucide.createIcons();
     }
 
-    function simulateStudentPurchase() {
+  function simulateStudentPurchase() {
       const routine = appState.routines.find(r => r.id === appState.previewSaleRoutineId);
+      if (!routine) return;
+
+      const isStudent = appState.authType === 'student';
+      const student = isStudent
+        ? appState.clients.find(c => c.id === appState.loggedInStudentId)
+        : appState.clients[0];
+
+      const request = {
+        id: 'req-' + Date.now(),
+        clientId: student ? student.id : 'guest',
+        clientName: student ? student.name : 'Alumno por PIN',
+        clientPhone: student ? student.phone : '',
+        routineId: routine.id,
+        routineName: routine.name,
+        price: routine.price || 0,
+        status: 'pendiente',
+        createdAt: new Date().toLocaleString('es-AR')
+      };
+
+      appState.purchaseRequests = appState.purchaseRequests || [];
+      appState.purchaseRequests.unshift(request);
+      saveState();
+
       closeModal('modal-sale-preview');
-      showToast(`¡Venta simulada! Plan "${routine ? routine.name : ''}" activado para alumno.`, 'success');
+      showToast(`Solicitud enviada para "${routine.name}". Coordiná el pago con ${COACH_DISPLAY_NAME}.`, 'success');
+
+      // Poné tu número con código de país si querés abrir chat directo, ej. '5493415550000'
+      const coachPhone = '';
+      const msg = encodeURIComponent(
+        `Hola ${COACH_DISPLAY_NAME}, quiero comprar la rutina "${routine.name}" ($${routine.price} USD). Soy ${request.clientName}.`
+      );
+      const waUrl = coachPhone
+        ? `https://wa.me/${coachPhone}?text=${msg}`
+        : `https://wa.me/?text=${msg}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
     }
 
     function copySaleLink() {
@@ -2133,7 +2166,7 @@
           </div>
         `).join('');
       }
-
+renderPurchaseRequests();
       lucide.createIcons();
     }
 
@@ -2199,7 +2232,59 @@
       closeModal('modal-add-client');
       showToast(`Alumno ${name} guardado (PIN: ${pin})`, 'success');
     }
+function approvePurchaseRequest(reqId) {
+      const req = (appState.purchaseRequests || []).find(r => r.id === reqId);
+      if (!req) return;
 
+      const client = appState.clients.find(c => c.id === req.clientId);
+      if (client) {
+        client.routineId = req.routineId;
+      }
+      req.status = 'aprobada';
+      saveState();
+      refreshAllUI();
+      showToast(`Compra aprobada y rutina asignada a ${req.clientName}`, 'success');
+    }
+
+    function renderPurchaseRequests() {
+      const containerId = 'coach-purchase-requests';
+      let box = document.getElementById(containerId);
+      const parent = document.getElementById('coach-clients-container')?.parentElement;
+      if (!parent) return;
+
+      if (!box) {
+        box = document.createElement('div');
+        box.id = containerId;
+        box.className = 'bg-bgCard border border-borderSubtle rounded-2xl p-5';
+        parent.insertBefore(box, document.getElementById('coach-clients-container'));
+      }
+
+      const isCoachView = (appState.authType === 'coach' && appState.role === 'coach');
+      const requests = appState.purchaseRequests || [];
+      if (!isCoachView || requests.length === 0) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <h3 class="text-base font-bold text-white mb-3">Solicitudes de Compra del Catálogo</h3>
+        <div class="space-y-2.5">
+          ${requests.map(r => `
+            <div class="bg-bgMain border border-borderSubtle rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p class="text-sm font-bold text-white">${r.clientName} <span class="text-xs font-mono text-emerald-400">· $${r.price} USD</span></p>
+                <p class="text-xs text-slate-400">Plan: ${r.routineName} • ${r.createdAt}</p>
+              </div>
+              ${r.status === 'pendiente'
+                ? `<button onclick="approvePurchaseRequest('${r.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-extrabold">Aprobar y Asignar</button>`
+                : `<span class="px-3 py-1 rounded-lg text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Aprobada</span>`
+              }
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
     function openAssignRoutineModal(clientId) {
       const client = appState.clients.find(c => c.id === clientId);
       if (!client) return;
