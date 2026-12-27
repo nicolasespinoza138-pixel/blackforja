@@ -42,25 +42,26 @@
       } catch (err) {
         console.error('Error de red con Supabase:', err);
       }
-      async function blackforjaLoadFromSupabase() {
-  if (!blackforjaSb) return null;
-  try {
-    const { data, error } = await blackforjaSb
-      .from('workout_logs')
-      .select('session_json')
-      .order('id', { ascending: false })
-      .limit(1);
-
-    if (error) {
-      console.error('Error leyendo de Supabase:', error.message);
-      return null;
     }
-    return (data && data.length > 0) ? data[0].session_json : null;
-  } catch (err) {
-    console.error('Error de red al leer Supabase:', err);
-    return null;
-  }
-}
+
+    async function blackforjaLoadFromSupabase() {
+      if (!blackforjaSb) return null;
+      try {
+        const { data, error } = await blackforjaSb
+          .from('workout_logs')
+          .select('session_json')
+          .order('id', { ascending: false })
+          .limit(1);
+
+        if (error) {
+          console.error('Error leyendo de Supabase:', error.message);
+          return null;
+        }
+        return (data && data.length > 0) ? data[0].session_json : null;
+      } catch (err) {
+        console.error('Error de red al leer Supabase:', err);
+        return null;
+      }
     }
   </script>
   <script>
@@ -2507,23 +2508,32 @@
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
-  loadState(); // Carga rápido lo local mientras tanto
+      loadState();
 
-  const cloudData = await blackforjaLoadFromSupabase();
-  if (cloudData) {
-    appState.exercises = cloudData.exercises || appState.exercises;
-    appState.routines = cloudData.routines || appState.routines;
-    appState.clients = cloudData.clients || appState.clients;
-    appState.selfFatigue = cloudData.selfFatigue || appState.selfFatigue;
-    appState.history = cloudData.history || appState.history;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudData));
-  }
+      const cloudData = await blackforjaLoadFromSupabase();
+      if (cloudData && typeof cloudData === 'object') {
+        appState.exercises = Array.isArray(cloudData.exercises) && cloudData.exercises.length ? cloudData.exercises : appState.exercises;
+        appState.routines = Array.isArray(cloudData.routines) && cloudData.routines.length ? cloudData.routines : appState.routines;
+        if (Array.isArray(cloudData.clients) && cloudData.clients.length) {
+          appState.clients = cloudData.clients;
+        }
+        appState.selfFatigue = cloudData.selfFatigue || appState.selfFatigue;
+        appState.history = Array.isArray(cloudData.history) ? cloudData.history : appState.history;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          role: appState.role,
+          exercises: appState.exercises,
+          routines: appState.routines,
+          clients: appState.clients,
+          selfFatigue: appState.selfFatigue,
+          history: appState.history
+        }));
+      }
 
-  navigate('fatigue');
-  refreshAllUI();
-  lucide.createIcons();
-  showPinScreen();
-});
+      navigate('fatigue');
+      refreshAllUI();
+      lucide.createIcons();
+      showPinScreen();
+    });
   </script>
 
   <!-- Botón flotante de descanso -->
