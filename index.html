@@ -834,8 +834,9 @@
       </div>
 
       <div class="space-y-2.5">
-        <button onclick="simulateStudentPurchase()" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-sm transition flex items-center justify-center gap-2">
-          <i data-lucide="shopping-bag" class="w-4 h-4"></i> Simular Compra de Alumno
+        <button id="sale-modal-submit-btn" onclick="simulateStudentPurchase()" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-sm transition flex items-center justify-center gap-2">
+          <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+          <span id="sale-modal-submit-text">Solicitar / Comprar Plan</span>
         </button>
         <button onclick="copySaleLink()" class="w-full py-2.5 rounded-xl bg-bgMain hover:bg-bgHover border border-borderSubtle text-slate-200 font-semibold text-xs transition flex items-center justify-center gap-2">
           <i data-lucide="link" class="w-3.5 h-3.5 text-accentBlue"></i> Copiar Enlace de Venta para Instagram/WhatsApp
@@ -1892,6 +1893,13 @@
           return `<li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400"></i> <span class="text-slate-300 font-semibold">${day.name}:</span> ${prefix}${ex ? ex.name : 'Ejercicio'} — ${item.sets}x${item.reps}</li>`;
         }).join('')
       ).join('');
+      const isCoachView = (appState.authType === 'coach' && appState.role === 'coach');
+      const submitTextEl = document.getElementById('sale-modal-submit-text');
+      if (submitTextEl) {
+        submitTextEl.textContent = isCoachView
+          ? 'Registrar Pedido / Ofrecer'
+          : 'Solicitar / Comprar Plan';
+      }
       openModal('modal-sale-preview');
       lucide.createIcons();
     }
