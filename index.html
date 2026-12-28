@@ -2330,7 +2330,86 @@ function approvePurchaseRequest(reqId) {
         : (appState.role === 'student' && appState.clients[0] ? `student_${appState.clients[0].id}` : 'coach_self');
       return `${profileKey}__${exerciseId}`;
     }
+function moveRoutineDay(routine, dayIndex, direction) {
+      const days = normalizeRoutineDays(routine);
+      const targetIndex = dayIndex + direction;
+      if (targetIndex < 0 || targetIndex >= days.length) return days;
 
+      const updated = days.slice();
+      const [moved] = updated.splice(dayIndex, 1);
+      updated.splice(targetIndex, 0, moved);
+
+      routine.days = updated.map((d, idx) => ({
+        ...d,
+        name: /^Día\s+\d+$/i.test((d.name || '').trim()) ? `Día ${idx + 1}` : d.name
+      }));
+      return routine.days;
+    }
+
+    function createBlankRoutine(name = 'Nueva Rutina desde 0', dayCount = 3) {
+      const days = Array.from({ length: Math.max(1, dayCount) }, (_, i) => ({
+        id: `day-${Date.now()}-${i + 1}`,
+        name: `Día ${i + 1}`,
+        exercises: []
+      }));
+      return {
+        id: `routine-${Date.now()}`,
+        name,
+        isTemplate: false,
+        days
+      };
+    }
+
+    function saveRoutineAsTemplate(routineId, templateName) {
+      const source = appState.routines.find(r => r.id === routineId);
+      if (!source) return null;
+
+      const copy = JSON.parse(JSON.stringify(source));
+      copy.id = `tpl-${Date.now()}`;
+      copy.name = (templateName || `${source.name} (Plantilla)`).trim();
+      copy.isTemplate = true;
+      copy.days = normalizeRoutineDays(copy);
+
+      appState.routines.push(copy);
+      saveState();
+      return copy;
+    }
+
+    function parsePastedRoutineText(rawText) {
+      const lines = (rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const days = [];
+      let currentDay = null;
+
+      for (const line of lines) {
+        const dayMatch = line.match(/^(?:día|dia)\s*\d+.*$/i);
+        if (dayMatch) {
+          currentDay = { id: `day-${days.length + 1}-${Date.now()}`, name: line, exercises: [] };
+          days.push(currentDay);
+          continue;
+        }
+
+        if (!currentDay) {
+          currentDay = { id: `day-1-${Date.now()}`, name: 'Día 1', exercises: [] };
+          days.push(currentDay);
+        }
+
+        const parts = line.split('|').map(p => p.trim());
+        const rawName = parts[0] || line;
+        const matchedEx = (appState.exercises || []).find(
+          e => e.name.toLowerCase() === rawName.toLowerCase()
+        );
+
+        currentDay.exercises.push({
+          exerciseId: matchedEx ? matchedEx.id : `custom-${rawName.toLowerCase().replace(/\s+/g, '-')}`,
+          customName: matchedEx ? undefined : rawName,
+          sets: parseInt(parts[1], 10) || 3,
+          reps: parts[2] || '10-12',
+          rest: parseInt((parts[3] || '90').replace(/\D/g, ''), 10) || 90,
+          superset: ''
+        });
+      }
+      return days;
+    }
     function startLiveWorkout(routineId) {
       const routine = appState.routines.find(r => r.id === routineId);
       if (!routine) return;
