@@ -2324,31 +2324,56 @@ function approvePurchaseRequest(reqId) {
       else showToast('Crea una rutina primero para iniciar el entrenamiento', 'warning');
     }
 
+    function getExerciseLogKey(exerciseId) {
+      const profileKey = (appState.authType === 'student' && appState.loggedInStudentId)
+        ? `student_${appState.loggedInStudentId}`
+        : (appState.role === 'student' && appState.clients[0] ? `student_${appState.clients[0].id}` : 'coach_self');
+      return `${profileKey}__${exerciseId}`;
+    }
+
     function startLiveWorkout(routineId) {
       const routine = appState.routines.find(r => r.id === routineId);
       if (!routine) return;
 
       const days = normalizeRoutineDays(routine);
-      const allExercises = days.flatMap(d => d.exercises);
+      appState.exerciseLogs = appState.exerciseLogs || {};
 
-      appState.activeWorkout = {
-        routineId: routine.id,
-        routineName: routine.name,
-        exercises: allExercises.map(item => {
+      const mappedDays = days.map((d, dIdx) => ({
+        id: d.id || `day-${dIdx + 1}`,
+        name: d.name || `Día ${dIdx + 1}`,
+        exercises: (d.exercises || []).map(item => {
           const exInfo = appState.exercises.find(e => e.id === item.exerciseId) || { name: 'Ejercicio', muscle: 'pecho' };
+          const lastLog = appState.exerciseLogs[getExerciseLogKey(item.exerciseId)];
           const setsArray = [];
-          for (let i = 1; i <= item.sets; i++) {
-            setsArray.push({ setNumber: i, weight: item.weight || 20, reps: parseInt(item.reps) || 10, completed: false });
+          for (let i = 1; i <= (Number(item.sets) || 3); i++) {
+            const prevSet = lastLog && Array.isArray(lastLog.sets) ? lastLog.sets[i - 1] : null;
+            setsArray.push({
+              setNumber: i,
+              weight: prevSet ? prevSet.weight : (item.weight || 20),
+              reps: prevSet ? prevSet.reps : (parseInt(item.reps, 10) || 10),
+              completed: false
+            });
           }
           return {
             exerciseId: item.exerciseId,
             name: exInfo.name,
             muscle: exInfo.muscle,
+            targetSets: Number(item.sets) || 3,
+            targetReps: item.reps || '10-12',
             rest: item.rest || 90,
             superset: item.superset || '',
+            lastLog: lastLog || null,
             sets: setsArray
           };
         })
+      }));
+
+      appState.activeWorkout = {
+        routineId: routine.id,
+        routineName: routine.name,
+        activeDayIndex: 0,
+        days: mappedDays,
+        exercises: mappedDays.flatMap(d => d.exercises)
       };
 
       appState.liveSeconds = 0;
@@ -2368,6 +2393,12 @@ function approvePurchaseRequest(reqId) {
       openLiveWorkoutModal();
     }
 
+    function selectLiveWorkoutDay(dayIdx) {
+      if (!appState.activeWorkout) return;
+      appState.activeWorkout.activeDayIndex = dayIdx;
+      renderLiveWorkoutExercises();
+    }
+
     function openLiveWorkoutModal() {
       document.getElementById('modal-live-workout').classList.remove('hidden');
     }
@@ -2380,30 +2411,72 @@ function approvePurchaseRequest(reqId) {
     function renderLiveWorkoutExercises() {
       if (!appState.activeWorkout) return;
       const container = document.getElementById('live-exercises-container');
+      const days = appState.activeWorkout.days || [];
+      const activeDayIdx = Math.min(appState.activeWorkout.activeDayIndex || 0, Math.max(0, days.length - 1));
+      const currentDay = days[activeDayIdx] || { name: 'Día 1', exercises: [] };
+      const dayExercises = currentDay.exercises || [];
 
       let totalVol = 0;
-      appState.activeWorkout.exercises.forEach(ex => {
-        ex.sets.forEach(s => { if (s.completed) totalVol += (Number(s.weight) * Number(s.reps)); });
+      let completedSetsCount = 0;
+      let totalSetsCount = 0;
+
+      days.forEach(d => {
+        (d.exercises || []).forEach(ex => {
+          ex.sets.forEach(s => {
+            totalSetsCount++;
+            if (s.completed) {
+              completedSetsCount++;
+              totalVol += (Number(s.weight) * Number(s.reps));
+            }
+          });
+        });
       });
       document.getElementById('live-volume-counter').textContent = `${totalVol.toLocaleString()} kg vol.`;
 
-      container.innerHTML = appState.activeWorkout.exercises.map((ex, exIdx) => {
+      const dayTabsHtml = `
+        <div class="bg-bgCard border border-borderSubtle rounded-2xl p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            ${days.map((d, idx) => {
+              const active = idx === activeDayIdx;
+              return `
+                <button type="button" onclick="selectLiveWorkoutDay(${idx})"
+                  class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold border transition ${active ? 'bg-accentBlue text-white border-accentBlue shadow-lg shadow-blue-500/20' : 'bg-bgMain text-slate-300 border-borderSubtle hover:text-white'}">
+                  ${d.name}
+                </button>
+              `;
+            }).join('')}
+          </div>
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span class="font-bold text-white">${currentDay.name}</span>
+            <span class="font-mono text-emerald-400">Series hechas: ${completedSetsCount} / ${totalSetsCount}</span>
+          </div>
+        </div>
+      `;
+
+      const exercisesHtml = dayExercises.map((ex, exIdx) => {
         const muscleObj = MUSCLE_GROUPS.find(m => m.id === ex.muscle);
         const ss = SUPERSET_PALETTE[ex.superset || ''] || SUPERSET_PALETTE[''];
         const ssBadge = ss.badge
-          ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold ${ss.badge}">${ss.label}</span>`
+          ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold ${ss.badge}">⚡ ${ss.label}</span>`
           : '';
+
+        const lastSummary = ex.lastLog && Array.isArray(ex.lastLog.sets) && ex.lastLog.sets.length
+          ? `Última vez (${ex.lastLog.date}): ${ex.lastLog.sets.map(s => `${s.weight} kg × ${s.reps}`).join(' · ')}`
+          : 'Sin registro previo — primera marca a superar';
+
         return `
           <div class="bg-bgCard border-l-4 border ${ss.border} rounded-2xl p-4 sm:p-5">
-            <div class="flex items-center justify-between mb-3">
+            <div class="flex items-start justify-between gap-2 mb-3">
               <div>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                   <span class="text-[10px] font-bold uppercase text-accentBlue">${muscleObj ? muscleObj.name : ex.muscle}</span>
                   ${ssBadge}
+                  <span class="text-[11px] text-slate-400 font-mono">${ex.targetSets} × ${ex.targetReps} · Pausa ${ex.rest || 90}s</span>
                 </div>
                 <h4 class="text-base font-extrabold text-white mt-0.5">${ex.name}</h4>
+                <p class="text-[11px] text-slate-400 mt-1">${lastSummary}</p>
               </div>
-              <button onclick="openExerciseDetail('${ex.exerciseId}')" class="p-2 rounded-lg bg-bgMain text-slate-400 hover:text-white" title="Ver guía técnica">
+              <button onclick="openExerciseDetail('${ex.exerciseId}')" class="p-2 rounded-lg bg-bgMain text-slate-400 hover:text-white shrink-0" title="Cómo se hace">
                 <i data-lucide="help-circle" class="w-4 h-4"></i>
               </button>
             </div>
@@ -2417,32 +2490,35 @@ function approvePurchaseRequest(reqId) {
               ${ex.sets.map((s, sIdx) => `
                 <div class="grid grid-cols-12 gap-2 items-center px-2 py-1.5 rounded-xl transition ${s.completed ? 'bg-emerald-500/15 border border-emerald-500/30' : 'bg-bgMain border border-borderSubtle'}">
                   <div class="col-span-2 text-center font-mono text-xs font-bold ${s.completed ? 'text-emerald-400' : 'text-slate-300'}">${s.setNumber}</div>
-                  <div class="col-span-4"><input type="number" value="${s.weight}" onchange="updateLiveSet(${exIdx}, ${sIdx}, 'weight', this.value)" class="w-full bg-bgCard border border-borderSubtle rounded-lg py-1.5 text-center font-mono text-sm font-bold text-white focus:outline-none focus:border-accentBlue" /></div>
-                  <div class="col-span-4"><input type="number" value="${s.reps}" onchange="updateLiveSet(${exIdx}, ${sIdx}, 'reps', this.value)" class="w-full bg-bgCard border border-borderSubtle rounded-lg py-1.5 text-center font-mono text-sm font-bold text-white focus:outline-none focus:border-accentBlue" /></div>
+                  <div class="col-span-4"><input type="number" value="${s.weight}" onchange="updateLiveSet(${activeDayIdx}, ${exIdx}, ${sIdx}, 'weight', this.value)" class="w-full bg-bgCard border border-borderSubtle rounded-lg py-1.5 text-center font-mono text-sm font-bold text-white focus:outline-none focus:border-accentBlue" /></div>
+                  <div class="col-span-4"><input type="number" value="${s.reps}" onchange="updateLiveSet(${activeDayIdx}, ${exIdx}, ${sIdx}, 'reps', this.value)" class="w-full bg-bgCard border border-borderSubtle rounded-lg py-1.5 text-center font-mono text-sm font-bold text-white focus:outline-none focus:border-accentBlue" /></div>
                   <div class="col-span-2 flex justify-center">
-                    <button onclick="toggleLiveSetComplete(${exIdx}, ${sIdx})" class="w-8 h-8 rounded-lg flex items-center justify-center transition ${s.completed ? 'bg-emerald-500 text-slate-950' : 'bg-bgCard border border-borderSubtle text-slate-400 hover:text-white'}">
+                    <button onclick="toggleLiveSetComplete(${activeDayIdx}, ${exIdx}, ${sIdx})" class="w-8 h-8 rounded-lg flex items-center justify-center transition ${s.completed ? 'bg-emerald-500 text-slate-950' : 'bg-bgCard border border-borderSubtle text-slate-400 hover:text-white'}">
                       <i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>
                     </button>
                   </div>
                 </div>
               `).join('')}
             </div>
-            <button onclick="addLiveSet(${exIdx})" class="mt-3 w-full py-2 rounded-xl bg-bgMain hover:bg-bgHover border border-borderSubtle text-xs font-semibold text-slate-300 transition">+ Añadir Serie</button>
+            <button onclick="addLiveSet(${activeDayIdx}, ${exIdx})" class="mt-3 w-full py-2 rounded-xl bg-bgMain hover:bg-bgHover border border-borderSubtle text-xs font-semibold text-slate-300 transition">+ Añadir Serie</button>
           </div>
         `;
       }).join('');
+
+      container.innerHTML = dayTabsHtml + (exercisesHtml || `<div class="bg-bgCard border border-borderSubtle rounded-2xl p-6 text-center text-xs text-slate-400">No hay ejercicios cargados en ${currentDay.name}.</div>`);
       lucide.createIcons();
     }
 
-    function updateLiveSet(exIdx, sIdx, field, value) {
-      if (!appState.activeWorkout) return;
-      appState.activeWorkout.exercises[exIdx].sets[sIdx][field] = Number(value) || 0;
+    function updateLiveSet(dayIdx, exIdx, sIdx, field, value) {
+      const ex = appState.activeWorkout?.days?.[dayIdx]?.exercises?.[exIdx];
+      if (!ex) return;
+      ex.sets[sIdx][field] = Number(value) || 0;
       renderLiveWorkoutExercises();
     }
 
-    function toggleLiveSetComplete(exIdx, sIdx) {
-      if (!appState.activeWorkout) return;
-      const ex = appState.activeWorkout.exercises[exIdx];
+    function toggleLiveSetComplete(dayIdx, exIdx, sIdx) {
+      const ex = appState.activeWorkout?.days?.[dayIdx]?.exercises?.[exIdx];
+      if (!ex) return;
       const setObj = ex.sets[sIdx];
       setObj.completed = !setObj.completed;
 
@@ -2477,11 +2553,11 @@ function approvePurchaseRequest(reqId) {
       if (toggleBtn) toggleBtn.textContent = appState.restRunning ? 'Pausar' : 'Iniciar';
     }
 
-    function addLiveSet(exIdx) {
-      if (!appState.activeWorkout) return;
-      const sets = appState.activeWorkout.exercises[exIdx].sets;
-      const lastSet = sets[sets.length - 1] || { weight: 20, reps: 10 };
-      sets.push({ setNumber: sets.length + 1, weight: lastSet.weight, reps: lastSet.reps, completed: false });
+    function addLiveSet(dayIdx, exIdx) {
+      const ex = appState.activeWorkout?.days?.[dayIdx]?.exercises?.[exIdx];
+      if (!ex) return;
+      const lastSet = ex.sets[ex.sets.length - 1] || { weight: 20, reps: 10 };
+      ex.sets.push({ setNumber: ex.sets.length + 1, weight: lastSet.weight, reps: lastSet.reps, completed: false });
       renderLiveWorkoutExercises();
     }
 
@@ -2561,7 +2637,7 @@ function approvePurchaseRequest(reqId) {
         ? (appState.clients.find(c => c.id === appState.loggedInStudentId)?.fatigue || appState.selfFatigue)
         : (appState.role === 'student' && appState.clients.length > 0 ? appState.clients[0].fatigue : appState.selfFatigue);
 
-      appState.activeWorkout.exercises.forEach(ex => {
+      (appState.activeWorkout.days || []).flatMap(d => d.exercises || []).forEach(ex => {
         let exCompletedSets = 0;
         let maxWeight = 0;
         let lastReps = 0;
@@ -2589,7 +2665,19 @@ function approvePurchaseRequest(reqId) {
           }
         }
       });
-
+const shortDate = new Date().toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' });
+    appState.exerciseLogs = appState.exerciseLogs || {};
+    (appState.activeWorkout.days || []).forEach(day => {
+      (day.exercises || []).forEach(ex => {
+        const doneSets = ex.sets.filter(s => s.completed);
+        if (doneSets.length > 0) {
+          appState.exerciseLogs[getExerciseLogKey(ex.exerciseId)] = {
+            date: shortDate,
+            sets: doneSets.map(s => ({ weight: Number(s.weight) || 0, reps: Number(s.reps) || 0 }))
+          };
+        }
+      });
+    });
       if (completedSets === 0) {
         showToast('Marca al menos una serie completada antes de finalizar', 'warning');
         return;
