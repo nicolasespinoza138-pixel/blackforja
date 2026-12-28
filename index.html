@@ -1150,6 +1150,7 @@
       selfFatigue: {},
       history: [],
       purchaseRequests: [],
+      exerciseLogs: {},
       activeWorkout: null,
       liveSeconds: 0,
       liveInterval: null,
@@ -1204,6 +1205,7 @@
           appState.history = parsed.history || DEFAULT_HISTORY;
           appState.history = parsed.history || DEFAULT_HISTORY;
           appState.purchaseRequests = parsed.purchaseRequests || [];
+          appState.exerciseLogs = parsed.exerciseLogs || {};
           appState.role = parsed.role || 'coach';
         } else {
           seedDefaultState();
@@ -1233,7 +1235,8 @@
           clients: appState.clients,
           selfFatigue: appState.selfFatigue,
           history: appState.history,
-          purchaseRequests: appState.purchaseRequests || []
+          purchaseRequests: appState.purchaseRequests || [],
+          exerciseLogs: appState.exerciseLogs || {}
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
         blackforjaSyncState(toSave);
@@ -2647,6 +2650,7 @@ function approvePurchaseRequest(reqId) {
         appState.selfFatigue = cloudData.selfFatigue || appState.selfFatigue;
         appState.history = Array.isArray(cloudData.history) ? cloudData.history : appState.history;
         appState.purchaseRequests = Array.isArray(cloudData.purchaseRequests) ? cloudData.purchaseRequests : appState.purchaseRequests;
+        appState.exerciseLogs = cloudData.exerciseLogs || appState.exerciseLogs || {};
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           role: appState.role,
           exercises: appState.exercises,
@@ -2654,7 +2658,8 @@ function approvePurchaseRequest(reqId) {
           clients: appState.clients,
           selfFatigue: appState.selfFatigue,
           history: appState.history,
-          purchaseRequests: appState.purchaseRequests || []
+          purchaseRequests: appState.purchaseRequests || [],
+          exerciseLogs: appState.exerciseLogs || {}
         }));
       }
 
